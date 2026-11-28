@@ -1,0 +1,9 @@
+/.cache/
+/dist/
+/build/
+.disk
+__pycache__/
+.DS_Store
+.env
+.env.*
+!.env.example

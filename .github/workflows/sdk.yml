@@ -1,0 +1,86 @@
+name: SDK checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  lua:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: Check parity records
+        run: |
+          python tools/parity.py check
+          python -m unittest discover -s tests -p upstream_watch.py
+      - name: Verify the documented release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/check_release.py
+      - name: Run suites with the pinned Lua interpreter
+        run: |
+          cd "$RUNNER_TEMP"
+          manifest="$GITHUB_WORKSPACE/tools/toolchain.json"
+          curl --fail --location --retry 3 "$(jq -r .lua.url "$manifest")" -o lua.tar.gz
+          echo "$(jq -r .lua.sha256 "$manifest")  lua.tar.gz" | sha256sum -c -
+          tar -xzf lua.tar.gz
+          src="$RUNNER_TEMP/lua-$(jq -r .lua.version "$manifest")"
+          make -C "$src" generic
+          cd "$GITHUB_WORKSPACE"
+          for suite in tests/{capture,flags,exposure,public_api}.lua; do "$src/src/lua" "$suite"; done
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        defold: ["1.13.1", "1.14.1"]
+    runs-on: blacksmith-4vcpu-windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: Read pinned toolchain
+        id: versions
+        env:
+          DEFOLD_VERSION: ${{ matrix.defold }}
+        run: |
+          $tools = Get-Content tools/toolchain.json -Raw | ConvertFrom-Json
+          "java=$($tools.java.release)" >> $env:GITHUB_OUTPUT
+          $release = $tools.defold | Where-Object version -eq $env:DEFOLD_VERSION
+          if (!$release) { throw "Missing Defold pin for $env:DEFOLD_VERSION" }
+          "bob=$($release.bob_url)" >> $env:GITHUB_OUTPUT
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ steps.versions.outputs.java }}
+      - name: Build the SDK ZIP and fetch the pinned Defold compiler
+        env:
+          BOB_URL: ${{ steps.versions.outputs.bob }}
+        run: |
+          curl.exe -fL --retry 3 "$env:BOB_URL" -o "$env:RUNNER_TEMP/bob.jar"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/library_zip.py HEAD dist/posthog-defold.zip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run the Windows release sample with software OpenGL
+        env:
+          DEFOLD_VERSION: ${{ matrix.defold }}
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          $archive = "$env:RUNNER_TEMP/mesa.7z"
+          curl.exe -fL --retry 3 https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z -o "$archive"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash "$archive").Hash -ne '64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1') { throw 'Mesa archive checksum mismatch' }
+          7z x "$archive" "-o$env:RUNNER_TEMP/mesa" x64/opengl32.dll x64/libgallium_wgl.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/wire_test.py dist/posthog-defold.zip --platform windows --default-gzip --windows-mesa "$env:RUNNER_TEMP/mesa/x64" --bob "$env:RUNNER_TEMP/bob.jar" --defold-version "$env:DEFOLD_VERSION"

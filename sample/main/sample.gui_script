@@ -1,0 +1,52 @@
+local posthog = require "posthog.posthog"
+
+local function label(x, y, text)
+    local node = gui.new_text_node(vmath.vector3(x, y, 0), text)
+    gui.set_font(node, "default")
+    gui.set_scale(node, vmath.vector3(0.65))
+    return node
+end
+
+function init(self)
+    msg.post(".", "acquire_input_focus")
+    self.button = gui.new_box_node(vmath.vector3(240, 150, 0), vmath.vector3(210, 54, 0))
+    gui.set_color(self.button, vmath.vector4(0.14, 0.32, 0.52, 1))
+    label(240, 150, "Send test event")
+    self.status = label(240, 85, "Sends tutorial_completed to your project.")
+end
+
+function on_input(self, action_id, action)
+    if action_id ~= hash("click") or not action.pressed
+        or not gui.pick_node(self.button, action.x, action.y) then return end
+    local token = sys.get_config_string("posthog.project_token")
+    if not token or token == "" then
+        gui.set_text(self.status, "Set posthog.project_token in game.project.")
+        return
+    end
+    if not self.client then
+        local ok, client = pcall(posthog.new, {
+            project_token = token,
+            host = sys.get_config_string("posthog.host"),
+            storage_id = "posthog-button-sample",
+            preload_flags = false,
+            opted_out = true,
+        })
+        if not ok or not client then
+            gui.set_text(self.status, "Check host and storage settings.")
+            return
+        end
+        self.client = client
+    end
+    local saved, reason = self.client:opt_in()
+    if saved then saved, reason = self.client:capture("tutorial_completed") end
+    if saved then
+        self.client:flush()
+        gui.set_text(self.status, "Queued. Check PostHog Activity.")
+    else
+        gui.set_text(self.status, tostring(reason))
+    end
+end
+
+function update(self)
+    if self.client then self.client:update() end
+end

@@ -1,0 +1,8 @@
+name: "main"
+embedded_instances {
+  id: "sample"
+  data: "components {\n"
+  "  id: \"sample\"\n"
+  "  component: \"/main/sample.gui\"\n"
+  "}\n"
+}

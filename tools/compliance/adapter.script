@@ -1,0 +1,151 @@
+-- Test-only harness control. Event serialization, storage, retries and HTTP
+-- delivery all go through the SDK and Defold's normal platform adapter.
+local posthog = require "posthog.posthog"
+local platform = require "posthog.platform"
+
+local function respond(peer, status, data)
+    local body = json.encode(data, {encode_empty_table_as_object=false})
+    peer:send(("HTTP/1.1 %s\r\nContent-Type: application/json\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s")
+        :format(status, #body, body))
+    peer:close()
+end
+
+local function reset(self)
+    if self.sdk then
+        assert(self.sdk:opt_out())
+        self.sdk = nil
+        os.remove(self.save_path)
+    end
+end
+
+local function start(self, args)
+    assert(args.host == self.host, "unexpected mock host")
+    reset(self)
+    local config = {
+        host = args.host, project_token = args.api_key, preload_flags = false,
+        enable_compression = args.enable_compression,
+        max_retries = args.max_retries, flush_at = args.flush_at, storage_id = "posthog-defold-compliance",
+    }
+    if args.flush_interval_ms then config.flush_interval = args.flush_interval_ms / 1000 end
+    local backend = platform.new(config, args.host)
+    -- Each run writes its actual Defold snapshot inside its temporary workspace.
+    backend.storage_scope = {}
+    backend.load = function() return sys.load(self.save_path) end
+    backend.save = function(state) return sys.save(self.save_path, state) end
+    local post = backend.post
+    local stats = {total_events_captured = 0, total_events_sent = 0, total_retries = 0, requests_made = {}}
+    backend.post = function(url, body, timeout, callback)
+        local batch = json.decode(body).batch
+        local started = math.floor(socket.gettime() * 1000)
+        local attempt = self.sdk.retry_count
+        if batch and attempt > 0 then stats.total_retries = stats.total_retries + 1 end
+        post(url, body, timeout, function(status, response, headers)
+            if batch then
+                local ids = {}
+                for i, event in ipairs(batch) do ids[i] = event.uuid end
+                stats.requests_made[#stats.requests_made + 1] = {
+                    timestamp_ms=started, status_code=status, retry_attempt=attempt,
+                    event_count=#batch, uuid_list=ids,
+                }
+                if status >= 200 and status < 300 then
+                    stats.total_events_sent = stats.total_events_sent + #batch
+                    stats.last_error = nil
+                else
+                    stats.last_error = "batch_http_" .. status
+                end
+            end
+            callback(status, response, headers)
+        end)
+    end
+    self.sdk = assert(posthog.new(config, backend))
+    self.stats = stats
+end
+
+local function handle(self, peer)
+    peer:settimeout(1)
+    local method, path = assert(peer:receive("*l")):match("^(%u+) (/[%w_]*) HTTP/")
+    local length = 0
+    while true do
+        local line = assert(peer:receive("*l"))
+        if line == "" then break end
+        local size = line:lower():match("^content%-length:%s*(%d+)$")
+        if size then length = tonumber(size) end
+    end
+    assert(length <= 1024 * 1024, "oversize harness command")
+    local args = length > 0 and json.decode(assert(peer:receive(length)), {decode_null_as_userdata=true}) or {}
+    local result = {success=true}
+    if method == "GET" and path == "/health" then
+        result = {sdk_name="posthog-defold", sdk_version=sys.get_config_string("compliance.sdk_version"), adapter_version="0.1.0",
+            supports_parallel=false, capabilities={"capture_v0"}}
+    elseif method == "POST" and path == "/init" then
+        start(self, args)
+    elseif method == "POST" and path == "/reset" then
+        reset(self)
+    elseif method == "POST" and path == "/capture" then
+        local props = args.properties
+        if props == json.null then props = nil end
+        local options
+        if args.timestamp ~= nil and args.timestamp ~= json.null then
+            options = {timestamp=args.timestamp}
+        end
+        assert(self.sdk:capture(args.event, props, args.distinct_id, options))
+        self.stats.total_events_captured = self.stats.total_events_captured + 1
+        local events = self.sdk.state.events
+        result.uuid = json.decode(events[#events]).uuid
+    elseif method == "POST" and path == "/flush" then
+        self.before_flush = self.stats.total_events_sent
+        self.flush_deadline = socket.gettime() + 100
+        self.sdk:flush()
+        self.flush_peer = peer
+        return
+    elseif method == "GET" and path == "/state" then
+        self.stats.pending_events = #self.sdk.state.events
+        result = self.stats
+    else
+        return respond(peer, "404 Not Found", {error="unsupported harness operation"})
+    end
+    respond(peer, "200 OK", result)
+end
+
+function init(self)
+    self.host = sys.get_config_string("compliance.host")
+    local directory = sys.get_config_string("compliance.workspace")
+    self.save_path = directory .. "/snapshot"
+    self.server = assert(socket.tcp())
+    assert(self.server:bind("127.0.0.1", 0))
+    assert(self.server:listen(4))
+    self.server:settimeout(0)
+    local _, port = self.server:getsockname()
+    local file = assert(io.open(directory .. "/port.tmp", "w"))
+    file:write(tostring(port))
+    file:close()
+    assert(os.rename(directory .. "/port.tmp", directory .. "/port"))
+end
+
+function update(self)
+    if self.sdk then self.sdk:update() end
+    if self.flush_peer then
+        -- The harness flush is a barrier between actions. Keep ticking the
+        -- real SDK while it drains, including its own backoff deadlines.
+        if not self.sdk.batch_request and #self.sdk.state.events == 0 then
+            respond(self.flush_peer, "200 OK", {
+                success=true, events_flushed=self.stats.total_events_sent - self.before_flush,
+            })
+        elseif self.sdk.sequence_ended and not self.sdk.batch_request then
+            respond(self.flush_peer, "200 OK", {
+                success=false, events_flushed=self.stats.total_events_sent - self.before_flush,
+                error=self.stats.last_error,
+            })
+        elseif socket.gettime() >= self.flush_deadline then
+            respond(self.flush_peer, "504 Gateway Timeout", {error="SDK queue did not drain"})
+        else
+            return
+        end
+        self.flush_peer = nil
+    end
+    local peer = self.server:accept()
+    if peer then
+        local ok, err = pcall(handle, self, peer)
+        if not ok then respond(peer, "400 Bad Request", {error=tostring(err)}) end
+    end
+end

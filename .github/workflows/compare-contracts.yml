@@ -1,0 +1,111 @@
+name: Compare upstream capture contracts
+on:
+  workflow_call:
+    inputs:
+      candidate:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Full commit SHA in PostHog/posthog-sdk-test-harness
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - '.github/workflows/compare-contracts.yml'
+      - 'tools/compliance/**'
+      - 'docs/parity.json'
+      - 'docs/upstream-review.json'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: blacksmith-6vcpu-macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.13.10'
+          enable-cache: false
+      - id: refs
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          accepted=$(jq -r '.references["SDK harness"].commit' docs/parity.json)
+          if [[ -z "$CANDIDATE" ]]; then
+            release=$(gh api repos/PostHog/posthog-sdk-test-harness/releases/latest --jq .tag_name)
+            CANDIDATE=$(gh api "repos/PostHog/posthog-sdk-test-harness/commits/$release" --jq .sha)
+          fi
+          [[ "$accepted" =~ ^[0-9a-f]{40}$ && "$CANDIDATE" =~ ^[0-9a-f]{40}$ ]]
+          {
+            echo "accepted=$accepted"
+            echo "candidate=$CANDIDATE"
+            echo "java=$(jq -r .java.release tools/toolchain.json)"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ steps.refs.outputs.java }}
+      - name: Download the exact published library
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$(jq -r .release_artifact.tag docs/parity.json)" \
+            --repo "$GITHUB_REPOSITORY" --pattern "$(jq -r .release_artifact.file docs/parity.json)" --dir "$RUNNER_TEMP/release"
+      - name: Run both contracts against the documented release
+        env:
+          ACCEPTED: ${{ steps.refs.outputs.accepted }}
+          CANDIDATE: ${{ steps.refs.outputs.candidate }}
+        run: |
+          set -euo pipefail
+          output="$PWD/dist/comparison"
+          mkdir -p "$output"
+          curl -fLsS --retry 3 "$(jq -r '.defold[0].bob_url' tools/toolchain.json)" -o "$RUNNER_TEMP/bob.jar"
+          sdk=$(jq -r '.release_artifact.tag' docs/parity.json)
+          failed=0
+          for mode in accepted candidate; do
+            ref=$ACCEPTED
+            profile=client
+            if [[ $mode == candidate && $CANDIDATE != "$ACCEPTED" ]]; then
+              ref=$CANDIDATE
+              profile=server
+            fi
+            harness="$RUNNER_TEMP/$mode"
+            git init -q "$harness"
+            git -C "$harness" fetch -q --depth=1 https://github.com/PostHog/posthog-sdk-test-harness.git "$ref"
+            git -C "$harness" checkout -q --detach FETCH_HEAD
+            if ! python tools/compliance/run.py --harness "$harness" --harness-commit "$ref" \
+                --ref "$sdk" --sdk-zip "$RUNNER_TEMP/release/$(jq -r .release_artifact.file docs/parity.json)" \
+                --sdk-type "$profile" --suite capture --bob "$RUNNER_TEMP/bob.jar" \
+                --report "$output/$mode.json" 2>&1 | tee "$output/$mode.log"; then
+              failed=1
+            fi
+            (cd "$harness" && uv run --frozen --no-dev python "$GITHUB_WORKSPACE/tools/compliance/inventory.py") > "$output/$mode-inventory.json"
+          done
+          python tools/compliance/comparison.py "$output" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$failed"
+      - name: Record comparison reports in the run log
+        if: always()
+        run: |
+          set -euo pipefail
+          missing=0
+          for report in accepted candidate accepted-inventory candidate-inventory differences; do
+            file="dist/comparison/$report.json"
+            if [[ -s "$file" ]]; then
+              jq -ce --arg name "$report" '{report: $name, data: .}' "$file" | sed 's/^/SDK_REPORT /'
+            else
+              echo "::error::Missing $file"
+              missing=1
+            fi
+          done
+          exit "$missing"

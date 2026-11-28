@@ -1,0 +1,64 @@
+local posthog = require "posthog.posthog"
+
+local function check(ok, err)
+    if not ok then
+        print("POSTHOG_SAMPLE_FAILED " .. tostring(err))
+        error(err, 2)
+    end
+end
+
+function init(self)
+    local host = sys.get_config_string("posthog.host", "http://127.0.0.1:8765")
+    self.config = {
+        project_token = "sdk-sample-token",
+        storage_id = sys.get_config_string("posthog.storage_id", "posthog-defold-sample"),
+        host = host,
+        preload_flags = false,
+        max_batch_size = 10,
+    }
+    local compression = sys.get_config_string("posthog.enable_compression")
+    if compression then self.config.enable_compression = compression == "1" end
+    self.sdk = assert(posthog.new(self.config))
+    local sdk = self.sdk
+    check(sdk:opt_in())
+    check(sdk:reload_flags(function(ok, err)
+        check(ok, err)
+        check(sdk:is_feature_enabled("off", true) == false, "explicit false")
+        check(sdk:get_flag("missing", "fallback") == "fallback", "missing flag fallback")
+        check(sdk:get_payload("off").label == "disabled", "legacy payload")
+        check(sdk:get_flag("example-ui", true) == false, "false experiment value")
+        local variant = sdk:get_variant("example-ui")
+        check(variant == "control", "variant")
+        self.layout = variant
+        check(sdk:expose("example-ui", self.layout))
+        check(sdk:expose("example-ui", variant))
+        check(sdk:capture("sample_completed", {
+            count = 1,
+            optional = json.null,
+            ordered = { 1, json.null, 3 },
+        }))
+        check(sdk:flush())
+        self.waiting_for_delivery = true
+    end))
+end
+
+function update(self)
+    self.sdk:update()
+    if not self.waiting_for_delivery then return end
+    local _, state = self.sdk:flush()
+    if state ~= "empty" then return end
+    self.waiting_for_delivery = false
+    local id = self.sdk:distinct_id()
+    check(posthog.new(self.config) == self.sdk, "shared save scope")
+    check(self.sdk:opt_out())
+    self.sdk = nil
+    collectgarbage("collect")
+    self.sdk = assert(posthog.new(self.config))
+    check(self.sdk:distinct_id() == id, "persisted ID")
+    check(self.sdk:is_opted_out(), "persisted opt-out")
+    local _, err = self.sdk:capture("must_not_be_delivered")
+    check(err == "opted_out", "capture consent gate")
+    check(self.sdk:opt_in())
+    check(self.sdk:capture("sample_storage_verified"))
+    check(self.sdk:flush())
+end

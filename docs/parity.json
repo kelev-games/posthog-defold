@@ -1,0 +1,5204 @@
+{
+  "references": {
+    "Unity": {
+      "label": "1.1.1",
+      "url": "https://github.com/PostHog/posthog-unity",
+      "commit": "79b930c851b0acc9a04ae2262745fc8402f71a58"
+    },
+    "SDK specs": {
+      "label": "Acceptance scenarios and contracts",
+      "url": "https://github.com/PostHog/sdk-specs",
+      "commit": "6cf0374bcd58d158b44a1fce54f060e240eff8b6"
+    },
+    "PostHog FOSS": {
+      "label": "Server wire format",
+      "url": "https://github.com/PostHog/posthog-foss",
+      "commit": "fd9400225ac83320254c29fe7184d072ea5415f9"
+    },
+    "SDK harness": {
+      "label": "0.9.0 client contracts",
+      "url": "https://github.com/PostHog/posthog-sdk-test-harness",
+      "commit": "68498bcf3ae95ac941476e6ca3d42d6086e1c7fd"
+    }
+  },
+  "milestones": [
+    "v0.1",
+    "v0.2",
+    "v0.3",
+    "v0.4",
+    "out-of-scope"
+  ],
+  "platforms": [
+    "Lua 5.1",
+    "HTML5",
+    "iOS",
+    "Android",
+    "Desktop macOS",
+    "Desktop Linux",
+    "Desktop Windows"
+  ],
+  "cases": {
+    "SETUP": {
+      "reference": "SDK specs",
+      "path": "acceptance/public/setup.feature",
+      "line": 11,
+      "behavior": "Create a configured client and validate its options."
+    },
+    "INSTALL": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/device-id-generator.feature",
+      "line": 17,
+      "behavior": "Persist the UUID and reuse it across client instances."
+    },
+    "CAPTURE": {
+      "reference": "SDK specs",
+      "path": "acceptance/public/capture.feature",
+      "line": 12,
+      "behavior": "Enrich explicit capture with SDK context and anonymous identity."
+    },
+    "NULLS": {
+      "reference": "SDK specs",
+      "path": "acceptance/public/capture.feature",
+      "line": 46,
+      "behavior": "Omit null object values while preserving array positions."
+    },
+    "BATCH": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/event-batcher.feature",
+      "line": 29,
+      "behavior": "Flush bounded FIFO batches by threshold, interval, or explicit request."
+    },
+    "RETRY": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/retry-queue.feature",
+      "line": 11,
+      "behavior": "Keep the original event UUID, body, timestamp and FIFO order across retries."
+    },
+    "CAPACITY": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/retry-queue.feature",
+      "line": 26,
+      "behavior": "Bound event and queue size and reject excess submissions."
+    },
+    "CONSENT": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/consent-gating.feature",
+      "line": 24,
+      "behavior": "Persist opt-out, clear capture, and ignore obsolete completions."
+    },
+    "FLAGS-HTTP": {
+      "reference": "SDK specs",
+      "path": "acceptance/public/reload-feature-flags.feature",
+      "line": 11,
+      "behavior": "Request evaluation with the installation UUID and retain a healthy cache on failure."
+    },
+    "FLAGS-VALUE": {
+      "reference": "SDK specs",
+      "path": "acceptance/public/get-feature-flag.feature",
+      "line": 12,
+      "behavior": "Read false and strings synchronously, using defaults only for absent or mismatched types."
+    },
+    "FLAGS-PAYLOAD": {
+      "reference": "SDK specs",
+      "path": "acceptance/public/get-feature-flag-payload.feature",
+      "line": 58,
+      "behavior": "Preserve JSON payload types and fall back on invalid or absent payloads."
+    },
+    "FLAGS-CACHE": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/feature-flag-cache.feature",
+      "line": 23,
+      "behavior": "Use cached results and merge healthy partial results."
+    },
+    "EXPOSURE": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/experiment-exposure.feature",
+      "line": 200,
+      "behavior": "Record the applied variant only with valid assignment metadata."
+    },
+    "EXPOSURE-DEDUPE": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/experiment-exposure.feature",
+      "line": 279,
+      "behavior": "Deduplicate by flag, rule, and variant and retain metric attribution."
+    },
+    "EXPOSURE-FALSE": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/experiment-exposure.feature",
+      "line": 38,
+      "behavior": "Treat a real false-valued experiment assignment as an exposure."
+    },
+    "EXPOSURE-GUARDS": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/experiment-exposure.feature",
+      "line": 49,
+      "behavior": "Reject stale, failed, incomplete, and fallback assignments."
+    },
+    "DEFOLD-WIRE": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/http-client.feature",
+      "line": 11,
+      "behavior": "Install the library ZIP in a Defold app and assert flag and batch requests over HTTP."
+    },
+    "LIVE-HTTP": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/http-client.feature",
+      "line": 21,
+      "behavior": "Receive successful live flags and batch responses for an anonymous SDK sample."
+    },
+    "GAME-RACE": {
+      "reference": "SDK specs",
+      "path": "acceptance/public/capture.feature",
+      "line": 12,
+      "behavior": "Match the stored start and finish of one game race to the same installation, course and observed result."
+    },
+    "PROXY-DELIVERY": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/http-client.feature",
+      "line": 21,
+      "behavior": "Deliver a game event through a configured HTTPS ingestion proxy and confirm storage in Cloud and an empty device queue."
+    },
+    "GAME-OPT-OUT": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/consent-gating.feature",
+      "line": 24,
+      "behavior": "Disable measurement in a game, play a race and cold-relaunch. Verify the persisted preference, SDK opt-out, empty queue and absence of new Cloud events for that installation."
+    },
+    "UPSTREAM-CAPTURE-V0": {
+      "reference": "SDK harness",
+      "path": "contracts/capture_tests.yaml",
+      "line": 1,
+      "behavior": "Pass the upstream legacy capture scenarios applicable to client SDKs."
+    }
+  },
+  "rows": [
+    {
+      "id": "SETUP",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 18,
+      "symbol": "PostHog.Setup",
+      "behavior": "new(config) reuses the live client for a save scope in the same Lua state.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": [
+        "SETUP"
+      ]
+    },
+    {
+      "id": "SHUTDOWN",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 23,
+      "symbol": "PostHog.Shutdown",
+      "behavior": "Plan SDK shutdown with a bounded final flush and callback cleanup.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "FLUSH"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "READY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 28,
+      "symbol": "PostHog.IsInitialized",
+      "behavior": "The constructor returns a ready client or reports an initialization error.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": [
+        "SETUP"
+      ]
+    },
+    {
+      "id": "INSTALL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 33,
+      "symbol": "PostHog.DistinctId",
+      "behavior": "distinct_id() returns the persisted anonymous installation UUID.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "SETUP"
+      ],
+      "acceptance": [
+        "INSTALL"
+      ]
+    },
+    {
+      "id": "OPT-STATE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 38,
+      "symbol": "PostHog.IsOptedOut",
+      "behavior": "is_opted_out() reads persisted consent.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "SETUP"
+      ],
+      "acceptance": [
+        "CONSENT"
+      ]
+    },
+    {
+      "id": "CAPTURE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 45,
+      "symbol": "PostHog.Capture",
+      "behavior": "capture() defaults to the installation UUID. Tagged v0.2.0 adds an optional per-event distinct ID. Tagged v0.3.0 supports a UTC-normalized timestamp override.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "INSTALL",
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": [
+        "CAPTURE",
+        "NULLS"
+      ]
+    },
+    {
+      "id": "SCREEN",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 55,
+      "symbol": "PostHog.Screen",
+      "behavior": "Plan a convenience API for explicit screen events.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CAPTURE"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "EXCEPTION",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 66,
+      "symbol": "PostHog.CaptureException",
+      "behavior": "Plan explicit exception capture and Defold stack conversion.",
+      "milestone": "v0.3",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CAPTURE"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "IDENTIFY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 77,
+      "symbol": "PostHog.IdentifyAsync",
+      "behavior": "Plan identified users, property updates, and flag reload.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "INSTALL"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "IDENTIFY-2",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 87,
+      "symbol": "PostHog.IdentifyAsync-2",
+      "behavior": "Plan identified users, property updates, and flag reload.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "INSTALL"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RESET",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 98,
+      "symbol": "PostHog.ResetAsync",
+      "behavior": "Plan identity, flags, and attribution reset.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "IDENTIFY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "ALIAS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 104,
+      "symbol": "PostHog.Alias",
+      "behavior": "Plan aliases for existing identities.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "IDENTIFY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "GROUP",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 112,
+      "symbol": "PostHog.Group",
+      "behavior": "Plan group membership, properties, and evaluation context.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "IDENTIFY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "REGISTER",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 123,
+      "symbol": "PostHog.Register",
+      "behavior": "Plan persistent super properties.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CAPTURE"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "UNREGISTER",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 129,
+      "symbol": "PostHog.Unregister",
+      "behavior": "Plan super property removal.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "REGISTER"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FLUSH",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 134,
+      "symbol": "PostHog.Flush",
+      "behavior": "flush() starts asynchronous delivery, while update() drives remaining batches.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "CAPTURE",
+        "BATCH-WIRE"
+      ],
+      "acceptance": [
+        "BATCH",
+        "RETRY"
+      ]
+    },
+    {
+      "id": "OPT-OUT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 139,
+      "symbol": "PostHog.OptOut",
+      "behavior": "Gate capture and flags immediately and save an empty queue and opt-out. Ignore stale HTTP completions.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": [
+        "CONSENT"
+      ]
+    },
+    {
+      "id": "OPT-IN",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 144,
+      "symbol": "PostHog.OptIn",
+      "behavior": "opt_in() persists consent before re-enabling capture and flag fetch.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "OPT-OUT"
+      ],
+      "acceptance": [
+        "CONSENT"
+      ]
+    },
+    {
+      "id": "FLAGS-CALLBACK",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 151,
+      "symbol": "PostHog.OnFeatureFlagsLoaded",
+      "behavior": "Use a callback per reload and an optional on_flags_loaded callback on successful updates.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "FLAGS-RELOAD"
+      ],
+      "acceptance": [
+        "FLAGS-HTTP"
+      ]
+    },
+    {
+      "id": "FLAGS-GET",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 169,
+      "symbol": "PostHog.GetFeatureFlag",
+      "behavior": "get_flag(), get_variant(), and get_payload() read cached results silently.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "FLAGS-RELOAD"
+      ],
+      "acceptance": [
+        "FLAGS-VALUE",
+        "FLAGS-PAYLOAD",
+        "FLAGS-CACHE"
+      ]
+    },
+    {
+      "id": "FLAGS-ENABLED",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 179,
+      "symbol": "PostHog.IsFeatureEnabled",
+      "behavior": "is_feature_enabled() returns an explicit false, or the supplied default for missing flags.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "FLAGS-GET"
+      ],
+      "acceptance": [
+        "FLAGS-VALUE"
+      ]
+    },
+    {
+      "id": "FLAGS-RELOAD",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 186,
+      "symbol": "PostHog.ReloadFeatureFlagsAsync",
+      "behavior": "reload_flags() asynchronously coalesces evaluation requests.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "INSTALL",
+        "FLAGS-WIRE"
+      ],
+      "acceptance": [
+        "FLAGS-HTTP",
+        "FLAGS-CACHE"
+      ]
+    },
+    {
+      "id": "FLAGS-PERSON-SET",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 193,
+      "symbol": "PostHog.SetPersonPropertiesForFlags",
+      "behavior": "Plan person overrides for evaluation.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "IDENTIFY",
+        "FLAGS-RELOAD"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FLAGS-PERSON-CLEAR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 202,
+      "symbol": "PostHog.ResetPersonPropertiesForFlags",
+      "behavior": "Plan clearing person overrides.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "FLAGS-PERSON-SET"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FLAGS-GROUP-SET",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 211,
+      "symbol": "PostHog.SetGroupPropertiesForFlags",
+      "behavior": "Plan group overrides for evaluation.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "GROUP",
+        "FLAGS-RELOAD"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FLAGS-GROUP-CLEAR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 221,
+      "symbol": "PostHog.ResetGroupPropertiesForFlags",
+      "behavior": "Plan clearing scoped and all-group overrides.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "FLAGS-GROUP-SET"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FLAGS-GROUP-CLEAR-2",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 229,
+      "symbol": "PostHog.ResetGroupPropertiesForFlags-2",
+      "behavior": "Plan clearing scoped and all-group overrides.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "FLAGS-GROUP-SET"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-INSTANCE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 42,
+      "symbol": "Instance",
+      "behavior": "Games hold explicit Lua client instances.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-READY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 56,
+      "symbol": "PostHogSDK.IsInitialized",
+      "behavior": "The constructor returns a ready client or reports an initialization error.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "READY"
+      ],
+      "acceptance": [
+        "SETUP"
+      ]
+    },
+    {
+      "id": "SDK-SETUP",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 74,
+      "symbol": "PostHogSDK.Setup",
+      "behavior": "new(config) reuses the live client for a save scope in the same Lua state.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "SETUP"
+      ],
+      "acceptance": [
+        "SETUP"
+      ]
+    },
+    {
+      "id": "SDK-SHUTDOWN",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 120,
+      "symbol": "PostHogSDK.Shutdown",
+      "behavior": "Plan SDK shutdown with a bounded final flush and callback cleanup.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "SHUTDOWN"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-CAPTURE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 303,
+      "symbol": "PostHogSDK.Capture",
+      "behavior": "capture() defaults to the installation UUID. Tagged v0.2.0 adds an optional per-event distinct ID. Tagged v0.3.0 supports a UTC-normalized timestamp override.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "CAPTURE"
+      ],
+      "acceptance": [
+        "CAPTURE",
+        "NULLS"
+      ]
+    },
+    {
+      "id": "SDK-SCREEN",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 315,
+      "symbol": "PostHogSDK.Screen",
+      "behavior": "Plan a convenience API for explicit screen events.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "SCREEN"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-EXCEPTION",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 339,
+      "symbol": "PostHogSDK.CaptureException",
+      "behavior": "Plan explicit exception capture and Defold stack conversion.",
+      "milestone": "v0.3",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "EXCEPTION"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-INSTALL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 487,
+      "symbol": "PostHogSDK.DistinctId",
+      "behavior": "distinct_id() returns the persisted anonymous installation UUID.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "INSTALL"
+      ],
+      "acceptance": [
+        "INSTALL"
+      ]
+    },
+    {
+      "id": "SDK-IDENTIFY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 503,
+      "symbol": "PostHogSDK.IdentifyAsync",
+      "behavior": "Plan identified users, property updates, and flag reload.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "IDENTIFY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-IDENTIFY-2",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 516,
+      "symbol": "PostHogSDK.IdentifyAsync-2",
+      "behavior": "Plan identified users, property updates, and flag reload.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "IDENTIFY-2"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-RESET",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 539,
+      "symbol": "PostHogSDK.ResetAsync",
+      "behavior": "Plan identity, flags, and attribution reset.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "RESET"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-ALIAS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 553,
+      "symbol": "PostHogSDK.Alias",
+      "behavior": "Plan aliases for existing identities.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "ALIAS"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-GROUP",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 694,
+      "symbol": "PostHogSDK.Group",
+      "behavior": "Plan group membership, properties, and evaluation context.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "GROUP"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-REGISTER",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 737,
+      "symbol": "PostHogSDK.Register",
+      "behavior": "Plan persistent super properties.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "REGISTER"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-UNREGISTER",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 748,
+      "symbol": "PostHogSDK.Unregister",
+      "behavior": "Plan super property removal.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "UNREGISTER"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-FLUSH",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 817,
+      "symbol": "PostHogSDK.Flush",
+      "behavior": "flush() starts asynchronous delivery, while update() drives remaining batches.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "FLUSH"
+      ],
+      "acceptance": [
+        "BATCH",
+        "RETRY"
+      ]
+    },
+    {
+      "id": "SDK-OPT-OUT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 827,
+      "symbol": "PostHogSDK.OptOut",
+      "behavior": "Gate capture and flags immediately and save an empty queue and opt-out. Ignore stale HTTP completions.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "OPT-OUT"
+      ],
+      "acceptance": [
+        "CONSENT"
+      ]
+    },
+    {
+      "id": "SDK-OPT-IN",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 841,
+      "symbol": "PostHogSDK.OptIn",
+      "behavior": "opt_in() persists consent before re-enabling capture and flag fetch.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "OPT-IN"
+      ],
+      "acceptance": [
+        "CONSENT"
+      ]
+    },
+    {
+      "id": "SDK-OPT-STATE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 856,
+      "symbol": "PostHogSDK.IsOptedOut",
+      "behavior": "is_opted_out() reads persisted consent.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "OPT-STATE"
+      ],
+      "acceptance": [
+        "CONSENT"
+      ]
+    },
+    {
+      "id": "SDK-FLAGS-CALLBACK",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 878,
+      "symbol": "PostHogSDK.OnFeatureFlagsLoaded",
+      "behavior": "Use a callback per reload and an optional on_flags_loaded callback on successful updates.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "FLAGS-CALLBACK"
+      ],
+      "acceptance": [
+        "FLAGS-HTTP"
+      ]
+    },
+    {
+      "id": "SDK-FLAGS-GET",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 896,
+      "symbol": "PostHogSDK.GetFeatureFlag",
+      "behavior": "get_flag(), get_variant(), and get_payload() read cached results silently.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "FLAGS-GET"
+      ],
+      "acceptance": [
+        "FLAGS-VALUE",
+        "FLAGS-PAYLOAD",
+        "FLAGS-CACHE"
+      ]
+    },
+    {
+      "id": "SDK-FLAGS-ENABLED",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 910,
+      "symbol": "PostHogSDK.IsFeatureEnabled",
+      "behavior": "is_feature_enabled() returns an explicit false, or the supplied default for missing flags.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "FLAGS-ENABLED"
+      ],
+      "acceptance": [
+        "FLAGS-VALUE"
+      ]
+    },
+    {
+      "id": "SDK-FLAGS-RELOAD",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 921,
+      "symbol": "PostHogSDK.ReloadFeatureFlagsAsync",
+      "behavior": "reload_flags() asynchronously coalesces evaluation requests.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "FLAGS-RELOAD"
+      ],
+      "acceptance": [
+        "FLAGS-HTTP",
+        "FLAGS-CACHE"
+      ]
+    },
+    {
+      "id": "SDK-FLAGS-PERSON-SET",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 935,
+      "symbol": "PostHogSDK.SetPersonPropertiesForFlags",
+      "behavior": "Plan person overrides for evaluation.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "FLAGS-PERSON-SET"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-FLAGS-PERSON-CLEAR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 954,
+      "symbol": "PostHogSDK.ResetPersonPropertiesForFlags",
+      "behavior": "Plan clearing person overrides.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "FLAGS-PERSON-CLEAR"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-FLAGS-GROUP-SET",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 971,
+      "symbol": "PostHogSDK.SetGroupPropertiesForFlags",
+      "behavior": "Plan group overrides for evaluation.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "FLAGS-GROUP-SET"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-FLAGS-GROUP-CLEAR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 992,
+      "symbol": "PostHogSDK.ResetGroupPropertiesForFlags",
+      "behavior": "Plan clearing scoped and all-group overrides.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "FLAGS-GROUP-CLEAR"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-FLAGS-GROUP-CLEAR-2",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 1008,
+      "symbol": "PostHogSDK.ResetGroupPropertiesForFlags-2",
+      "behavior": "Plan clearing scoped and all-group overrides.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "FLAGS-GROUP-CLEAR-2"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-REPLAY-ISSESSIONREPLAYACTIVE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 1055,
+      "symbol": "PostHogSDK.IsSessionReplayActive",
+      "behavior": "Plan Defold replay integration and equivalent explicit controls.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-REPLAY-STARTSESSIONREPLAY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 1069,
+      "symbol": "PostHogSDK.StartSessionReplay",
+      "behavior": "Plan Defold replay integration and equivalent explicit controls.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-REPLAY-STOPSESSIONREPLAY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 1080,
+      "symbol": "PostHogSDK.StopSessionReplay",
+      "behavior": "Plan Defold replay integration and equivalent explicit controls.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SDK-REPLAY-RECORDNETWORKREQUEST",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSDK.cs",
+      "line": 1097,
+      "symbol": "PostHogSDK.RecordNetworkRequest",
+      "behavior": "Plan Defold replay integration and equivalent explicit controls.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "CFG-APIKEY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 15,
+      "symbol": "PostHogConfig.ApiKey",
+      "behavior": "A PostHog project token is required.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "SETUP"
+      ],
+      "acceptance": [
+        "SETUP"
+      ]
+    },
+    {
+      "id": "CFG-HOST",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 23,
+      "symbol": "PostHogConfig.Host",
+      "behavior": "Defaults to https://us.i.posthog.com and rejects malformed explicit hosts.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "SETUP"
+      ],
+      "acceptance": [
+        "SETUP"
+      ]
+    },
+    {
+      "id": "CFG-FLUSHAT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 29,
+      "symbol": "PostHogConfig.FlushAt",
+      "behavior": "Defaults to 20 events.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "FLUSH"
+      ],
+      "acceptance": [
+        "BATCH"
+      ]
+    },
+    {
+      "id": "CFG-FLUSHINTERVALSECONDS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 35,
+      "symbol": "PostHogConfig.FlushIntervalSeconds",
+      "behavior": "Defaults to 30 seconds.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "FLUSH"
+      ],
+      "acceptance": [
+        "BATCH"
+      ]
+    },
+    {
+      "id": "CFG-MAXQUEUESIZE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 42,
+      "symbol": "PostHogConfig.MaxQueueSize",
+      "behavior": "Defaults to 1,000 events with an additional byte ceiling.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": [
+        "CAPACITY"
+      ]
+    },
+    {
+      "id": "CFG-MAXBATCHSIZE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 48,
+      "symbol": "PostHogConfig.MaxBatchSize",
+      "behavior": "Defaults to 50 events with an additional byte ceiling.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "BATCH-WIRE"
+      ],
+      "acceptance": [
+        "BATCH"
+      ]
+    },
+    {
+      "id": "CFG-CAPTUREAPPLICATIONLIFECYCLEEVENTS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 55,
+      "symbol": "PostHogConfig.CaptureApplicationLifecycleEvents",
+      "behavior": "Unity defaults to true. Plan explicit Defold lifecycle integration.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "LIFECYCLE"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "CFG-PERSONPROFILES",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 61,
+      "symbol": "PostHogConfig.PersonProfiles",
+      "behavior": "Unity defaults to IdentifiedOnly. Defold uses anonymous personless capture in v0.1.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CAPTURE"
+      ],
+      "acceptance": [
+        "CAPTURE"
+      ]
+    },
+    {
+      "id": "CFG-LOGLEVEL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 67,
+      "symbol": "PostHogConfig.LogLevel",
+      "behavior": "Unity defaults to Warning. Plan configurable diagnostics.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "CFG-REUSEANONYMOUSID",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 74,
+      "symbol": "PostHogConfig.ReuseAnonymousId",
+      "behavior": "Unity defaults to false. Plan retention behavior when identity reset ships.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "RESET"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "CFG-PRELOADFEATUREFLAGS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 82,
+      "symbol": "PostHogConfig.PreloadFeatureFlags",
+      "behavior": "Defaults to true and respects persisted consent.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "FLAGS-RELOAD"
+      ],
+      "acceptance": [
+        "FLAGS-HTTP"
+      ]
+    },
+    {
+      "id": "CFG-FEATUREFLAGREQUESTMAXRETRIES",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 88,
+      "symbol": "PostHogConfig.FeatureFlagRequestMaxRetries",
+      "behavior": "Defaults to one retry for a transient HTTP failure.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "FLAGS-RELOAD"
+      ],
+      "acceptance": [
+        "FLAGS-HTTP"
+      ]
+    },
+    {
+      "id": "CFG-SENDFEATUREFLAGEVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 95,
+      "symbol": "PostHogConfig.SendFeatureFlagEvent",
+      "behavior": "Unity defaults to tracking on reads. Defold tracks only after the game explicitly applies a variant.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "EXPOSE"
+      ],
+      "acceptance": [
+        "EXPOSURE"
+      ]
+    },
+    {
+      "id": "CFG-SENDDEFAULTPERSONPROPERTIESFORFLAGS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 102,
+      "symbol": "PostHogConfig.SendDefaultPersonPropertiesForFlags",
+      "behavior": "Unity defaults to true. Plan environment properties and overrides.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "FLAGS-PERSON-SET"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "CFG-ONFEATUREFLAGSLOADED",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 107,
+      "symbol": "PostHogConfig.OnFeatureFlagsLoaded",
+      "behavior": "Optional callback after a successful flags cache update.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "FLAGS-CALLBACK"
+      ],
+      "acceptance": [
+        "FLAGS-HTTP"
+      ]
+    },
+    {
+      "id": "CFG-BEFORESEND",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 114,
+      "symbol": "PostHogConfig.BeforeSend",
+      "behavior": "Unity defaults to no hook. Plan a pre-send event transform.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CAPTURE"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "CFG-FLUSHONQUIT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 122,
+      "symbol": "PostHogConfig.FlushOnQuit",
+      "behavior": "Unity defaults to true. Plan a bounded quit drain.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "SHUTDOWN"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "CFG-FLUSHONQUITTIMEOUTSECONDS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 129,
+      "symbol": "PostHogConfig.FlushOnQuitTimeoutSeconds",
+      "behavior": "Unity defaults to three seconds. Plan bounded quit behavior.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "SHUTDOWN"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "CFG-PAYLOADDESERIALIZER",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 142,
+      "symbol": "PostHogConfig.PayloadDeserializer",
+      "behavior": "Unity defaults to its JSON deserializer. Defold returns native Lua values through its JSON codec.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "FLAGS-GET"
+      ],
+      "acceptance": [
+        "FLAGS-PAYLOAD"
+      ]
+    },
+    {
+      "id": "CFG-CAPTUREEXCEPTIONS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 150,
+      "symbol": "PostHogConfig.CaptureExceptions",
+      "behavior": "Unity defaults to true. Plan opt-in Defold error hooks.",
+      "milestone": "v0.3",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "EXCEPTION"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "CFG-EXCEPTIONDEBOUNCEINTERVALMS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 156,
+      "symbol": "PostHogConfig.ExceptionDebounceIntervalMs",
+      "behavior": "Unity defaults to 1,000 ms. Plan exception deduplication.",
+      "milestone": "v0.3",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "EXCEPTION"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "CFG-CAPTUREEXCEPTIONSINEDITOR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 162,
+      "symbol": "PostHogConfig.CaptureExceptionsInEditor",
+      "behavior": "Unity defaults to true. Plan an explicit choice for editor error capture.",
+      "milestone": "v0.3",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "EXCEPTION"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "CFG-SESSIONREPLAY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 173,
+      "symbol": "PostHogConfig.SessionReplay",
+      "behavior": "Unity defaults to false. Plan platform-specific consent-aware replay.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CAPTURE"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "CFG-SESSIONREPLAYCONFIG",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 179,
+      "symbol": "PostHogConfig.SessionReplayConfig",
+      "behavior": "Unity constructs default replay options. Plan Defold configuration once replay is supported.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "CFG-VALIDATE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 188,
+      "symbol": "PostHogConfig.Validate",
+      "behavior": "Validate required token, host, and positive batching limits before opening storage.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "SETUP"
+      ],
+      "acceptance": [
+        "SETUP"
+      ]
+    },
+    {
+      "id": "SETTINGS-APIKEY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 134,
+      "symbol": "PostHogSettings.ApiKey",
+      "behavior": "Configuration is supplied in a Lua table. A PostHog project token is required.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-APIKEY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-HOST",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 139,
+      "symbol": "PostHogSettings.Host",
+      "behavior": "Configuration is supplied in a Lua table. Defaults to https://us.i.posthog.com.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-HOST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-AUTOINITIALIZE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 144,
+      "symbol": "PostHogSettings.AutoInitialize",
+      "behavior": "Unity asset/editor setting. Games initialize the SDK explicitly from Lua.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-FLUSHAT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 149,
+      "symbol": "PostHogSettings.FlushAt",
+      "behavior": "Configuration is supplied in a Lua table. Defaults to 20 events.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-FLUSHAT"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-FLUSHINTERVALSECONDS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 154,
+      "symbol": "PostHogSettings.FlushIntervalSeconds",
+      "behavior": "Configuration is supplied in a Lua table. Defaults to 30 seconds.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-FLUSHINTERVALSECONDS"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-MAXQUEUESIZE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 159,
+      "symbol": "PostHogSettings.MaxQueueSize",
+      "behavior": "Configuration is supplied in a Lua table. Defaults to 1,000 events with an additional byte ceiling.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-MAXQUEUESIZE"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-MAXBATCHSIZE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 164,
+      "symbol": "PostHogSettings.MaxBatchSize",
+      "behavior": "Configuration is supplied in a Lua table. Defaults to 50 events with an additional byte ceiling.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-MAXBATCHSIZE"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-CAPTUREAPPLICATIONLIFECYCLEEVENTS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 169,
+      "symbol": "PostHogSettings.CaptureApplicationLifecycleEvents",
+      "behavior": "Configuration is supplied in a Lua table. Unity defaults to true. Plan explicit Defold lifecycle integration.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-CAPTUREAPPLICATIONLIFECYCLEEVENTS"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-PERSONPROFILES",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 174,
+      "symbol": "PostHogSettings.PersonProfiles",
+      "behavior": "Configuration is supplied in a Lua table. Unity defaults to IdentifiedOnly. Defold uses anonymous personless capture in v0.1.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-PERSONPROFILES"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-LOGLEVEL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 179,
+      "symbol": "PostHogSettings.LogLevel",
+      "behavior": "Configuration is supplied in a Lua table. Unity defaults to Warning. Plan configurable diagnostics.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-LOGLEVEL"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-REUSEANONYMOUSID",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 184,
+      "symbol": "PostHogSettings.ReuseAnonymousId",
+      "behavior": "Configuration is supplied in a Lua table. Unity defaults to false. Plan retention behavior when identity reset ships.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-REUSEANONYMOUSID"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-PRELOADFEATUREFLAGS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 189,
+      "symbol": "PostHogSettings.PreloadFeatureFlags",
+      "behavior": "Configuration is supplied in a Lua table. Defaults to true and respects persisted consent.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-PRELOADFEATUREFLAGS"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-FEATUREFLAGREQUESTMAXRETRIES",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 194,
+      "symbol": "PostHogSettings.FeatureFlagRequestMaxRetries",
+      "behavior": "Configuration is supplied in a Lua table. Defaults to one retry for a transient HTTP failure.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-FEATUREFLAGREQUESTMAXRETRIES"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-SENDFEATUREFLAGEVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 199,
+      "symbol": "PostHogSettings.SendFeatureFlagEvent",
+      "behavior": "Configuration is supplied in a Lua table. Unity defaults to true. Defold records a legacy flag-called event after explicit application.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-SENDFEATUREFLAGEVENT"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-SENDDEFAULTPERSONPROPERTIESFORFLAGS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 204,
+      "symbol": "PostHogSettings.SendDefaultPersonPropertiesForFlags",
+      "behavior": "Configuration is supplied in a Lua table. Unity defaults to true. Plan environment properties and overrides.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-SENDDEFAULTPERSONPROPERTIESFORFLAGS"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-CAPTUREEXCEPTIONS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 209,
+      "symbol": "PostHogSettings.CaptureExceptions",
+      "behavior": "Configuration is supplied in a Lua table. Unity defaults to true. Plan opt-in Defold error hooks.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-CAPTUREEXCEPTIONS"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-EXCEPTIONDEBOUNCEINTERVALMS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 214,
+      "symbol": "PostHogSettings.ExceptionDebounceIntervalMs",
+      "behavior": "Configuration is supplied in a Lua table. Unity defaults to 1,000 ms. Plan exception deduplication.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-EXCEPTIONDEBOUNCEINTERVALMS"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-CAPTUREEXCEPTIONSINEDITOR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 219,
+      "symbol": "PostHogSettings.CaptureExceptionsInEditor",
+      "behavior": "Configuration is supplied in a Lua table. Unity defaults to true. Plan an explicit choice for editor error capture.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-CAPTUREEXCEPTIONSINEDITOR"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-LOAD",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 225,
+      "symbol": "PostHogSettings.Load",
+      "behavior": "Unity asset/editor setting. Games initialize the SDK explicitly from Lua.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "SETTINGS-TOCONFIG",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogSettings.cs",
+      "line": 234,
+      "symbol": "PostHogSettings.ToConfig",
+      "behavior": "Unity asset/editor setting. Games initialize the SDK explicitly from Lua.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "REPLAY-CFG-THROTTLEDELAYSECONDS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/PostHogSessionReplayConfig.cs",
+      "line": 16,
+      "symbol": "PostHogSessionReplayConfig.ThrottleDelaySeconds",
+      "behavior": "Unity baseline 1.0f. Revisit this option when replay ships.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "REPLAY-CFG-SCREENSHOTQUALITY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/PostHogSessionReplayConfig.cs",
+      "line": 23,
+      "symbol": "PostHogSessionReplayConfig.ScreenshotQuality",
+      "behavior": "Unity baseline 80. Revisit this option when replay ships.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "REPLAY-CFG-CAPTURENETWORKTELEMETRY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/PostHogSessionReplayConfig.cs",
+      "line": 30,
+      "symbol": "PostHogSessionReplayConfig.CaptureNetworkTelemetry",
+      "behavior": "Unity baseline true. Revisit this option when replay ships.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "REPLAY-CFG-CAPTURELOGS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/PostHogSessionReplayConfig.cs",
+      "line": 37,
+      "symbol": "PostHogSessionReplayConfig.CaptureLogs",
+      "behavior": "Unity baseline false. Revisit this option when replay ships.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "REPLAY-CFG-MINLOGLEVEL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/PostHogSessionReplayConfig.cs",
+      "line": 44,
+      "symbol": "PostHogSessionReplayConfig.MinLogLevel",
+      "behavior": "Unity baseline SessionReplayLogLevel.Error. Revisit this option when replay ships.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "REPLAY-CFG-SCREENSHOTSCALE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/PostHogSessionReplayConfig.cs",
+      "line": 51,
+      "symbol": "PostHogSessionReplayConfig.ScreenshotScale",
+      "behavior": "Unity baseline 0.75f. Revisit this option when replay ships.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "REPLAY-CFG-FLUSHAT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/PostHogSessionReplayConfig.cs",
+      "line": 57,
+      "symbol": "PostHogSessionReplayConfig.FlushAt",
+      "behavior": "Unity baseline 20. Revisit this option when replay ships.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "REPLAY-CFG-FLUSHINTERVALSECONDS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/PostHogSessionReplayConfig.cs",
+      "line": 63,
+      "symbol": "PostHogSessionReplayConfig.FlushIntervalSeconds",
+      "behavior": "Unity baseline 30. Revisit this option when replay ships.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "REPLAY-CFG-MAXQUEUESIZE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/PostHogSessionReplayConfig.cs",
+      "line": 70,
+      "symbol": "PostHogSessionReplayConfig.MaxQueueSize",
+      "behavior": "Unity baseline 100. Revisit this option when replay ships.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "REPLAY-CFG-VALIDATE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/PostHogSessionReplayConfig.cs",
+      "line": 76,
+      "symbol": "PostHogSessionReplayConfig.Validate",
+      "behavior": "Unity baseline validation. Revisit this option when replay ships.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-HASVALUE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 35,
+      "symbol": "FlagValue.HasValue",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-ISBOOL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 40,
+      "symbol": "FlagValue.IsBool",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-ISSTRING",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 45,
+      "symbol": "FlagValue.IsString",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-BOOLVALUE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 50,
+      "symbol": "FlagValue.BoolValue",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-STRINGVALUE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 55,
+      "symbol": "FlagValue.StringValue",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-ISENABLED",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 60,
+      "symbol": "FlagValue.IsEnabled",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-BOOL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 96,
+      "symbol": "FlagValue.bool",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-TOSTRING",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 102,
+      "symbol": "FlagValue.ToString",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-NULL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 119,
+      "symbol": "PostHogFeatureFlag.Null",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-KEY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 135,
+      "symbol": "PostHogFeatureFlag.Key",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-ISENABLED-2",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 140,
+      "symbol": "PostHogFeatureFlag.IsEnabled-2",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-VALUE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 145,
+      "symbol": "PostHogFeatureFlag.Value",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-GETVARIANT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 152,
+      "symbol": "PostHogFeatureFlag.GetVariant",
+      "behavior": "Use get_variant() or get_payload() to read the cached Lua value directly.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": [
+        "FLAGS-VALUE"
+      ]
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-HASPAYLOAD",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 160,
+      "symbol": "PostHogFeatureFlag.HasPayload",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-GETPAYLOAD",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 168,
+      "symbol": "PostHogFeatureFlag.GetPayload",
+      "behavior": "Use get_variant() or get_payload() to read the cached Lua value directly.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": [
+        "FLAGS-PAYLOAD"
+      ]
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-GETPAYLOADJSON",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 201,
+      "symbol": "PostHogFeatureFlag.GetPayloadJson",
+      "behavior": "Use get_variant() or get_payload() to read the cached Lua value directly.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": [
+        "FLAGS-PAYLOAD"
+      ]
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-BOOL-2",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 219,
+      "symbol": "PostHogFeatureFlag.bool-2",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGFEATUREFLAG-TOSTRING-2",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/PostHogFeatureFlag.cs",
+      "line": 228,
+      "symbol": "PostHogFeatureFlag.ToString-2",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-NULL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 17,
+      "symbol": "PostHogJson.Null",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-POSTHOGJSON",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 23,
+      "symbol": "PostHogJson.PostHogJson",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-RAWVALUE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 31,
+      "symbol": "PostHogJson.RawValue",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-ISNULL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 38,
+      "symbol": "PostHogJson.IsNull",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-ISOBJECT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 43,
+      "symbol": "PostHogJson.IsObject",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-ISARRAY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 48,
+      "symbol": "PostHogJson.IsArray",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-ISSTRING",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 53,
+      "symbol": "PostHogJson.IsString",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-ISNUMBER",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 58,
+      "symbol": "PostHogJson.IsNumber",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-ISBOOL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 63,
+      "symbol": "PostHogJson.IsBool",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-GETSTRING",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 74,
+      "symbol": "PostHogJson.GetString",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-GETINT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 86,
+      "symbol": "PostHogJson.GetInt",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-GETLONG",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 112,
+      "symbol": "PostHogJson.GetLong",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-GETFLOAT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 138,
+      "symbol": "PostHogJson.GetFloat",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-GETDOUBLE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 164,
+      "symbol": "PostHogJson.GetDouble",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-GETBOOL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 191,
+      "symbol": "PostHogJson.GetBool",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-GETPATH",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 254,
+      "symbol": "PostHogJson.GetPath",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-CONTAINSKEY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 286,
+      "symbol": "PostHogJson.ContainsKey",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-COUNT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 295,
+      "symbol": "PostHogJson.Count",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-KEYS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 313,
+      "symbol": "PostHogJson.Keys",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-ASDICTIONARY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 334,
+      "symbol": "PostHogJson.AsDictionary",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-ASLIST",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 353,
+      "symbol": "PostHogJson.AsList",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-ASSTRINGLIST",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 381,
+      "symbol": "PostHogJson.AsStringList",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-ASINTLIST",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 400,
+      "symbol": "PostHogJson.AsIntList",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-STRING",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 423,
+      "symbol": "PostHogJson.string",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-INT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 430,
+      "symbol": "PostHogJson.int",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-BOOL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 437,
+      "symbol": "PostHogJson.bool",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-FLOAT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 444,
+      "symbol": "PostHogJson.float",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-DOUBLE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 451,
+      "symbol": "PostHogJson.double",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-TOSTRING",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 470,
+      "symbol": "PostHogJson.ToString",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-EQUALS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 486,
+      "symbol": "PostHogJson.Equals",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-GETHASHCODE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 499,
+      "symbol": "PostHogJson.GetHashCode",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-PARSE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 513,
+      "symbol": "PostHogJson.Parse",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGEVENT-UUID",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Models/PostHogEvent.cs",
+      "line": 15,
+      "symbol": "PostHogEvent.Uuid",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGEVENT-EVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Models/PostHogEvent.cs",
+      "line": 20,
+      "symbol": "PostHogEvent.Event",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGEVENT-DISTINCTID",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Models/PostHogEvent.cs",
+      "line": 25,
+      "symbol": "PostHogEvent.DistinctId",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGEVENT-TIMESTAMP",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Models/PostHogEvent.cs",
+      "line": 30,
+      "symbol": "PostHogEvent.Timestamp",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGEVENT-PROPERTIES",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Models/PostHogEvent.cs",
+      "line": 35,
+      "symbol": "PostHogEvent.Properties",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGEVENT-POSTHOGEVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Models/PostHogEvent.cs",
+      "line": 40,
+      "symbol": "PostHogEvent.PostHogEvent",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGEVENT-POSTHOGEVENT-2",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Models/PostHogEvent.cs",
+      "line": 52,
+      "symbol": "PostHogEvent.PostHogEvent-2",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGEVENT-POSTHOGEVENT-3",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Models/PostHogEvent.cs",
+      "line": 65,
+      "symbol": "PostHogEvent.PostHogEvent-3",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "BATCHPAYLOAD-APIKEY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Models/BatchPayload.cs",
+      "line": 15,
+      "symbol": "BatchPayload.ApiKey",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "BATCHPAYLOAD-BATCH",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Models/BatchPayload.cs",
+      "line": 20,
+      "symbol": "BatchPayload.Batch",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "BATCHPAYLOAD-SENTAT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Models/BatchPayload.cs",
+      "line": 25,
+      "symbol": "BatchPayload.SentAt",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "BATCHPAYLOAD-BATCHPAYLOAD",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Models/BatchPayload.cs",
+      "line": 30,
+      "symbol": "BatchPayload.BatchPayload",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "BATCHPAYLOAD-BATCHPAYLOAD-2",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Models/BatchPayload.cs",
+      "line": 41,
+      "symbol": "BatchPayload.BatchPayload-2",
+      "behavior": "Lua uses native values and tables for this representation.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [],
+      "acceptance": []
+    },
+    {
+      "id": "FILESTORAGEPROVIDER-INITIALIZE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/FileStorageProvider.cs",
+      "line": 26,
+      "symbol": "FileStorageProvider.Initialize",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FILESTORAGEPROVIDER-SAVEEVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/FileStorageProvider.cs",
+      "line": 75,
+      "symbol": "FileStorageProvider.SaveEvent",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FILESTORAGEPROVIDER-LOADEVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/FileStorageProvider.cs",
+      "line": 114,
+      "symbol": "FileStorageProvider.LoadEvent",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FILESTORAGEPROVIDER-DELETEEVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/FileStorageProvider.cs",
+      "line": 152,
+      "symbol": "FileStorageProvider.DeleteEvent",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FILESTORAGEPROVIDER-GETEVENTIDS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/FileStorageProvider.cs",
+      "line": 184,
+      "symbol": "FileStorageProvider.GetEventIds",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FILESTORAGEPROVIDER-GETEVENTCOUNT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/FileStorageProvider.cs",
+      "line": 193,
+      "symbol": "FileStorageProvider.GetEventCount",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FILESTORAGEPROVIDER-CLEAR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/FileStorageProvider.cs",
+      "line": 202,
+      "symbol": "FileStorageProvider.Clear",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FILESTORAGEPROVIDER-FLUSHPENDINGWRITES",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/FileStorageProvider.cs",
+      "line": 231,
+      "symbol": "FileStorageProvider.FlushPendingWrites",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FILESTORAGEPROVIDER-SAVESTATE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/FileStorageProvider.cs",
+      "line": 256,
+      "symbol": "FileStorageProvider.SaveState",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FILESTORAGEPROVIDER-LOADSTATE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/FileStorageProvider.cs",
+      "line": 271,
+      "symbol": "FileStorageProvider.LoadState",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "FILESTORAGEPROVIDER-DELETESTATE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/FileStorageProvider.cs",
+      "line": 290,
+      "symbol": "FileStorageProvider.DeleteState",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "PLAYERPREFSSTORAGEPROVIDER-INITIALIZE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/PlayerPrefsStorageProvider.cs",
+      "line": 23,
+      "symbol": "PlayerPrefsStorageProvider.Initialize",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "PLAYERPREFSSTORAGEPROVIDER-SAVEEVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/PlayerPrefsStorageProvider.cs",
+      "line": 97,
+      "symbol": "PlayerPrefsStorageProvider.SaveEvent",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "PLAYERPREFSSTORAGEPROVIDER-LOADEVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/PlayerPrefsStorageProvider.cs",
+      "line": 131,
+      "symbol": "PlayerPrefsStorageProvider.LoadEvent",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "PLAYERPREFSSTORAGEPROVIDER-DELETEEVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/PlayerPrefsStorageProvider.cs",
+      "line": 155,
+      "symbol": "PlayerPrefsStorageProvider.DeleteEvent",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "PLAYERPREFSSTORAGEPROVIDER-GETEVENTIDS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/PlayerPrefsStorageProvider.cs",
+      "line": 174,
+      "symbol": "PlayerPrefsStorageProvider.GetEventIds",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "PLAYERPREFSSTORAGEPROVIDER-GETEVENTCOUNT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/PlayerPrefsStorageProvider.cs",
+      "line": 183,
+      "symbol": "PlayerPrefsStorageProvider.GetEventCount",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "PLAYERPREFSSTORAGEPROVIDER-CLEAR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/PlayerPrefsStorageProvider.cs",
+      "line": 192,
+      "symbol": "PlayerPrefsStorageProvider.Clear",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "PLAYERPREFSSTORAGEPROVIDER-SAVESTATE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/PlayerPrefsStorageProvider.cs",
+      "line": 216,
+      "symbol": "PlayerPrefsStorageProvider.SaveState",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "PLAYERPREFSSTORAGEPROVIDER-LOADSTATE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/PlayerPrefsStorageProvider.cs",
+      "line": 231,
+      "symbol": "PlayerPrefsStorageProvider.LoadState",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "PLAYERPREFSSTORAGEPROVIDER-DELETESTATE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/PlayerPrefsStorageProvider.cs",
+      "line": 250,
+      "symbol": "PlayerPrefsStorageProvider.DeleteState",
+      "behavior": "Lua uses a per-project snapshot through Defold save/load.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-FULLSNAPSHOT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 13,
+      "symbol": "RRWebModels.FullSnapshot",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-INCREMENTALSNAPSHOT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 18,
+      "symbol": "RRWebModels.IncrementalSnapshot",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-META",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 23,
+      "symbol": "RRWebModels.Meta",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-PLUGIN",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 28,
+      "symbol": "RRWebModels.Plugin",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TOUCHSTART",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 39,
+      "symbol": "RRWebModels.TouchStart",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TOUCHEND",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 44,
+      "symbol": "RRWebModels.TouchEnd",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TOUCHMOVE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 49,
+      "symbol": "RRWebModels.TouchMove",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-SCREENSHOT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 60,
+      "symbol": "RRWebModels.Screenshot",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TEXT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 65,
+      "symbol": "RRWebModels.Text",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-IMAGE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 70,
+      "symbol": "RRWebModels.Image",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-RECTANGLE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 75,
+      "symbol": "RRWebModels.Rectangle",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-INPUT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 80,
+      "symbol": "RRWebModels.Input",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TYPE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 91,
+      "symbol": "RRWebModels.Type",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-DATA",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 96,
+      "symbol": "RRWebModels.Data",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TIMESTAMP",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 101,
+      "symbol": "RRWebModels.Timestamp",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-RREVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 106,
+      "symbol": "RRWebModels.RREvent",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-CREATEMETA",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 119,
+      "symbol": "RRWebModels.CreateMeta",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-CREATEFULLSNAPSHOT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 140,
+      "symbol": "RRWebModels.CreateFullSnapshot",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-CREATEPOINTEREVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 168,
+      "symbol": "RRWebModels.CreatePointerEvent",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-CREATENETWORKPLUGIN",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 192,
+      "symbol": "RRWebModels.CreateNetworkPlugin",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-CREATECONSOLELOGPLUGIN",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 218,
+      "symbol": "RRWebModels.CreateConsoleLogPlugin",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TODICTIONARY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 242,
+      "symbol": "RRWebModels.ToDictionary",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-ID",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 262,
+      "symbol": "RRWebModels.Id",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-X",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 267,
+      "symbol": "RRWebModels.X",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-Y",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 272,
+      "symbol": "RRWebModels.Y",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-WIDTH",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 277,
+      "symbol": "RRWebModels.Width",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-HEIGHT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 282,
+      "symbol": "RRWebModels.Height",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TYPE-2",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 287,
+      "symbol": "RRWebModels.Type-2",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-BASE64",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 293,
+      "symbol": "RRWebModels.Base64",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-STYLE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 298,
+      "symbol": "RRWebModels.Style",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-CREATESCREENSHOT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 307,
+      "symbol": "RRWebModels.CreateScreenshot",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TODICTIONARY-2",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 325,
+      "symbol": "RRWebModels.ToDictionary-2",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-COLOR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 359,
+      "symbol": "RRWebModels.Color",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-BACKGROUNDCOLOR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 364,
+      "symbol": "RRWebModels.BackgroundColor",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-BORDERWIDTH",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 369,
+      "symbol": "RRWebModels.BorderWidth",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-BORDERRADIUS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 374,
+      "symbol": "RRWebModels.BorderRadius",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-BORDERCOLOR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 379,
+      "symbol": "RRWebModels.BorderColor",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-FONTSIZE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 384,
+      "symbol": "RRWebModels.FontSize",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-FONTFAMILY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 389,
+      "symbol": "RRWebModels.FontFamily",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TODICTIONARY-3",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 395,
+      "symbol": "RRWebModels.ToDictionary-3",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TIMESTAMP-2",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 426,
+      "symbol": "RRWebModels.Timestamp-2",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-ENTRYTYPE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 431,
+      "symbol": "RRWebModels.EntryType",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-INITIATORTYPE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 436,
+      "symbol": "RRWebModels.InitiatorType",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-METHOD",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 441,
+      "symbol": "RRWebModels.Method",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-NAME",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 446,
+      "symbol": "RRWebModels.Name",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-DURATION",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 451,
+      "symbol": "RRWebModels.Duration",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-RESPONSESTATUS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 456,
+      "symbol": "RRWebModels.ResponseStatus",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TRANSFERSIZE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 461,
+      "symbol": "RRWebModels.TransferSize",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TODICTIONARY-4",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 467,
+      "symbol": "RRWebModels.ToDictionary-4",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TIMESTAMP-3",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 491,
+      "symbol": "RRWebModels.Timestamp-3",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-LEVEL",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 496,
+      "symbol": "RRWebModels.Level",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-MESSAGE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 501,
+      "symbol": "RRWebModels.Message",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-STACKTRACE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 506,
+      "symbol": "RRWebModels.StackTrace",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "RRWEBMODELS-TODICTIONARY-5",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/Models/RRWebModels.cs",
+      "line": 512,
+      "symbol": "RRWebModels.ToDictionary-5",
+      "behavior": "Review RRWeb representation during Defold replay work.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "BATCH-WIRE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Core/NetworkClient.cs",
+      "line": 66,
+      "symbol": "IEnumerator SendBatch",
+      "behavior": "POST JSON batches to /batch/ with SDK metadata and immutable event UUIDs.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "SETUP"
+      ],
+      "acceptance": [
+        "DEFOLD-WIRE",
+        "BATCH",
+        "RETRY"
+      ]
+    },
+    {
+      "id": "QUEUE-PERSIST",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Core/EventQueue.cs",
+      "line": 90,
+      "symbol": "_storage.SaveEvent",
+      "behavior": "Persist FIFO capture with consent in a bounded Defold save snapshot.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "SETUP"
+      ],
+      "acceptance": [
+        "CAPACITY",
+        "RETRY",
+        "CONSENT"
+      ]
+    },
+    {
+      "id": "QUEUE-EVICTION",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Core/EventQueue.cs",
+      "line": 80,
+      "symbol": "Drop oldest event",
+      "behavior": "Reject the incoming event when full, preserving accepted FIFO order.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": [
+        "CAPACITY"
+      ]
+    },
+    {
+      "id": "QUEUE-RETRY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Core/EventQueue.cs",
+      "line": 278,
+      "symbol": "Pause for retry",
+      "behavior": "Retain batches across retryable failures and retry-budget exhaustion. Split multi-event HTTP 413 batches.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "BATCH-WIRE"
+      ],
+      "acceptance": [
+        "RETRY"
+      ]
+    },
+    {
+      "id": "FLAGS-WIRE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Core/NetworkClient.cs",
+      "line": 288,
+      "symbol": "flags/?v=",
+      "behavior": "Use flags v4 for typed experiment metadata and accept legacy values. Unity uses v2.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "SETUP"
+      ],
+      "acceptance": [
+        "FLAGS-HTTP",
+        "DEFOLD-WIRE"
+      ]
+    },
+    {
+      "id": "FLAGS-PERSIST",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/FlagCache.cs",
+      "line": 9,
+      "symbol": "class FlagCache",
+      "behavior": "v0.1 keeps results in memory and starts each client with a fresh evaluation. Plan offline persistence.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "FLAGS-RELOAD"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "EXPOSE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/FlagCalledTracker.cs",
+      "line": 6,
+      "symbol": "class FlagCalledTracker",
+      "behavior": "Games explicitly report an applied assignment. Reads are silent. A confirmed v2 experiment split from flags v4 emits exposure and flag-called. A legacy variant emits flag-called for server-derived exposure.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "FLAGS-GET",
+        "CAPTURE"
+      ],
+      "acceptance": [
+        "EXPOSURE",
+        "EXPOSURE-FALSE",
+        "EXPOSURE-GUARDS",
+        "DEFOLD-WIRE"
+      ]
+    },
+    {
+      "id": "EXPOSE-DEDUPE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/FeatureFlags/FlagCalledTracker.cs",
+      "line": 6,
+      "symbol": "class FlagCalledTracker",
+      "behavior": "Deduplicate the last 256 distinct applied assignments and attach the latest applied variant per flag to subsequent metrics.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "EXPOSE"
+      ],
+      "acceptance": [
+        "EXPOSURE-DEDUPE",
+        "DEFOLD-WIRE"
+      ]
+    },
+    {
+      "id": "LIFECYCLE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Core/LifecycleHandler.cs",
+      "line": 11,
+      "symbol": "class LifecycleHandler",
+      "behavior": "Plan platform lifecycle signals and automatic events.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CAPTURE"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SESSIONS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Core/SessionManager.cs",
+      "line": 8,
+      "symbol": "class SessionManager",
+      "behavior": "Plan automatic session handling and session IDs.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "LIFECYCLE"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "AUTOCAPTURE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHog.cs",
+      "line": 45,
+      "symbol": "static void Capture",
+      "behavior": "Unity has no general UI autocapture facade. Review Defold input and privacy before adding it.",
+      "milestone": "v0.3",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CAPTURE"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "UUID",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/UuidV7.cs",
+      "line": 10,
+      "symbol": "class UuidV7",
+      "behavior": "Defold uses random v4 UUIDs for installation and capture.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "INSTALL"
+      ],
+      "acceptance": [
+        "INSTALL",
+        "RETRY"
+      ]
+    },
+    {
+      "id": "PLATFORM-CONTEXT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PlatformInfo.cs",
+      "line": 8,
+      "symbol": "class PlatformInfo",
+      "behavior": "v0.1 adds SDK name and version. Plan richer shared context.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CAPTURE"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-INDEX-STRING",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 214,
+      "symbol": "PostHogJson[string]",
+      "behavior": "Lua callers index the native table returned by get_payload().",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "FLAGS-GET"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGJSON-INDEX-INT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Utilities/PostHogJson.cs",
+      "line": 232,
+      "symbol": "PostHogJson[int]",
+      "behavior": "Lua callers index the native table returned by get_payload().",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "FLAGS-GET"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "STORAGE-INTERFACE-INITIALIZE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/IStorageProvider.cs",
+      "line": 14,
+      "symbol": "IStorageProvider.Initialize",
+      "behavior": "A Defold snapshot supplies storage semantics behind the Lua client.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "STORAGE-INTERFACE-SAVEEVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/IStorageProvider.cs",
+      "line": 21,
+      "symbol": "IStorageProvider.SaveEvent",
+      "behavior": "A Defold snapshot supplies storage semantics behind the Lua client.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "STORAGE-INTERFACE-LOADEVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/IStorageProvider.cs",
+      "line": 28,
+      "symbol": "IStorageProvider.LoadEvent",
+      "behavior": "A Defold snapshot supplies storage semantics behind the Lua client.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "STORAGE-INTERFACE-DELETEEVENT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/IStorageProvider.cs",
+      "line": 34,
+      "symbol": "IStorageProvider.DeleteEvent",
+      "behavior": "A Defold snapshot supplies storage semantics behind the Lua client.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "STORAGE-INTERFACE-GETEVENTIDS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/IStorageProvider.cs",
+      "line": 40,
+      "symbol": "IStorageProvider.GetEventIds",
+      "behavior": "A Defold snapshot supplies storage semantics behind the Lua client.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "STORAGE-INTERFACE-GETEVENTCOUNT",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/IStorageProvider.cs",
+      "line": 47,
+      "symbol": "IStorageProvider.GetEventCount",
+      "behavior": "A Defold snapshot supplies storage semantics behind the Lua client.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "STORAGE-INTERFACE-CLEAR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/IStorageProvider.cs",
+      "line": 52,
+      "symbol": "IStorageProvider.Clear",
+      "behavior": "A Defold snapshot supplies storage semantics behind the Lua client.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "STORAGE-INTERFACE-SAVESTATE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/IStorageProvider.cs",
+      "line": 59,
+      "symbol": "IStorageProvider.SaveState",
+      "behavior": "A Defold snapshot supplies storage semantics behind the Lua client.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "STORAGE-INTERFACE-LOADSTATE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/IStorageProvider.cs",
+      "line": 66,
+      "symbol": "IStorageProvider.LoadState",
+      "behavior": "A Defold snapshot supplies storage semantics behind the Lua client.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "STORAGE-INTERFACE-DELETESTATE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Storage/IStorageProvider.cs",
+      "line": 72,
+      "symbol": "IStorageProvider.DeleteState",
+      "behavior": "A Defold snapshot supplies storage semantics behind the Lua client.",
+      "milestone": "out-of-scope",
+      "availability": "out-of-scope",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "PERSONPROFILES-ALWAYS",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 248,
+      "symbol": "PersonProfiles.Always",
+      "behavior": "Revisit this Unity option when its Defold capability ships.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-PERSONPROFILES"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "PERSONPROFILES-IDENTIFIEDONLY",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 254,
+      "symbol": "PersonProfiles.IdentifiedOnly",
+      "behavior": "Anonymous analytics suppresses person creation.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "CFG-PERSONPROFILES"
+      ],
+      "acceptance": [
+        "CAPTURE"
+      ]
+    },
+    {
+      "id": "PERSONPROFILES-NEVER",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 259,
+      "symbol": "PersonProfiles.Never",
+      "behavior": "Revisit this Unity option when its Defold capability ships.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-PERSONPROFILES"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGLOGLEVEL-DEBUG",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 270,
+      "symbol": "PostHogLogLevel.Debug",
+      "behavior": "Revisit this Unity option when its Defold capability ships.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-LOGLEVEL"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGLOGLEVEL-INFO",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 275,
+      "symbol": "PostHogLogLevel.Info",
+      "behavior": "Revisit this Unity option when its Defold capability ships.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-LOGLEVEL"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGLOGLEVEL-WARNING",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 280,
+      "symbol": "PostHogLogLevel.Warning",
+      "behavior": "Revisit this Unity option when its Defold capability ships.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-LOGLEVEL"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGLOGLEVEL-ERROR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 285,
+      "symbol": "PostHogLogLevel.Error",
+      "behavior": "Revisit this Unity option when its Defold capability ships.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-LOGLEVEL"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "POSTHOGLOGLEVEL-NONE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/PostHogConfig.cs",
+      "line": 290,
+      "symbol": "PostHogLogLevel.None",
+      "behavior": "Revisit this Unity option when its Defold capability ships.",
+      "milestone": "v0.2",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-LOGLEVEL"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SESSIONREPLAYLOGLEVEL-LOG",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/PostHogSessionReplayConfig.cs",
+      "line": 136,
+      "symbol": "SessionReplayLogLevel.Log",
+      "behavior": "Revisit this Unity option when its Defold capability ships.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SESSIONREPLAYLOGLEVEL-WARNING",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/PostHogSessionReplayConfig.cs",
+      "line": 141,
+      "symbol": "SessionReplayLogLevel.Warning",
+      "behavior": "Revisit this Unity option when its Defold capability ships.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SESSIONREPLAYLOGLEVEL-ERROR",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/SessionReplay/PostHogSessionReplayConfig.cs",
+      "line": 146,
+      "symbol": "SessionReplayLogLevel.Error",
+      "behavior": "Revisit this Unity option when its Defold capability ships.",
+      "milestone": "v0.4",
+      "availability": "later",
+      "implementation": "planned",
+      "depends_on": [
+        "CFG-SESSIONREPLAY"
+      ],
+      "acceptance": []
+    },
+    {
+      "id": "SERVER-FLAGS-V4",
+      "reference": "PostHog FOSS",
+      "path": "rust/feature-flags/src/api/types.rs",
+      "line": 495,
+      "symbol": "FlagsResponseV4 and FlagDetailsV4",
+      "behavior": "Parse typed flag results and validate experiment rule UUIDs and variant keys.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "FLAGS-WIRE"
+      ],
+      "acceptance": [
+        "FLAGS-HTTP",
+        "EXPOSURE",
+        "EXPOSURE-GUARDS",
+        "DEFOLD-WIRE"
+      ]
+    },
+    {
+      "id": "SERVER-BATCH",
+      "reference": "PostHog FOSS",
+      "path": "rust/capture/src/router.rs",
+      "line": 259,
+      "symbol": "Capture batch router",
+      "behavior": "Use the registered /batch/ JSON ingestion route.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "implemented",
+      "depends_on": [
+        "BATCH-WIRE"
+      ],
+      "acceptance": [
+        "DEFOLD-WIRE"
+      ]
+    },
+    {
+      "id": "CLEAR-QUEUE",
+      "reference": "Unity",
+      "path": "com.posthog.unity/Runtime/Core/EventQueue.cs",
+      "line": 118,
+      "symbol": "EventQueue.Clear",
+      "behavior": "Expose explicit queue clearing while leaving the installation identity intact.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": [
+        "CONSENT"
+      ]
+    },
+    {
+      "id": "UNITY-SETUP-TEST",
+      "reference": "Unity",
+      "path": "tests/PostHog.Unity.Tests/PostHogSDKTests.cs",
+      "line": 52,
+      "symbol": "PostHogSDKTests.WithNullConfig_DoesNotThrowAndDoesNotInitialize",
+      "behavior": "Lua argument validation raises before creating a client.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "SETUP"
+      ],
+      "acceptance": [
+        "SETUP"
+      ]
+    },
+    {
+      "id": "UNITY-DEFAULTS-TEST",
+      "reference": "Unity",
+      "path": "tests/PostHog.Unity.Tests/PostHogConfigTests.cs",
+      "line": 10,
+      "symbol": "PostHogConfigTests.AreCorrect",
+      "behavior": "Defold uses Unity's initial batch defaults and its own platform options.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "SETUP"
+      ],
+      "acceptance": [
+        "SETUP",
+        "BATCH"
+      ]
+    },
+    {
+      "id": "UNITY-FLAGS-RETRY-TEST",
+      "reference": "Unity",
+      "path": "tests/PostHog.Unity.Tests/NetworkClientTests.cs",
+      "line": 95,
+      "symbol": "NetworkClientTests.DoublesRetryDelayFromThreeHundredMilliseconds",
+      "behavior": "Flag requests retry transport failures and HTTP 502/504 with 300 ms exponential backoff. A generic Defold status zero can hide the transport cause.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "FLAGS-RELOAD"
+      ],
+      "acceptance": [
+        "FLAGS-HTTP"
+      ]
+    },
+    {
+      "id": "UNITY-FLAGS-FALSE-TEST",
+      "reference": "Unity",
+      "path": "tests/PostHog.Unity.Tests/FlagValueTests.cs",
+      "line": 31,
+      "symbol": "FlagValueTests.WithFalse_ReturnsBoolValue",
+      "behavior": "Return explicit false and use a default when the value is unavailable.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "FLAGS-GET"
+      ],
+      "acceptance": [
+        "FLAGS-VALUE"
+      ]
+    },
+    {
+      "id": "UNITY-STORAGE-RELOAD-TEST",
+      "reference": "Unity",
+      "path": "tests/PostHog.Unity.Tests/FileStorageProviderTests.cs",
+      "line": 51,
+      "symbol": "FileStorageProviderTests.LoadsExistingEventsFromDisk",
+      "behavior": "Restore pending events from the Defold save snapshot.",
+      "milestone": "v0.1",
+      "availability": "v0.1",
+      "implementation": "intentional-difference",
+      "depends_on": [
+        "QUEUE-PERSIST"
+      ],
+      "acceptance": [
+        "RETRY"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "platform": "Desktop Windows",
+      "sdk_commit": "d890c7a3fc41a8b26ca84f8f2ff41f3801c57e7c",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "DEFOLD-WIRE"
+      ],
+      "note": "Blacksmith Windows wire checks on Defold 1.13.1 and 1.14.1 built and ran a package from the release commit using default gzip."
+    },
+    {
+      "platform": "HTML5",
+      "sdk_commit": "d890c7a3fc41a8b26ca84f8f2ff41f3801c57e7c",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "DEFOLD-WIRE"
+      ],
+      "note": "Defold 1.14.1 browser wire test passed with default gzip and Retry-After. In a separate run Chrome opened the interactive sample with the downloaded GitHub release ZIP: no capture before clicking, then one tutorial_completed at a local receiver."
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "d890c7a3fc41a8b26ca84f8f2ff41f3801c57e7c",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "DEFOLD-WIRE",
+        "UPSTREAM-CAPTURE-V0"
+      ],
+      "note": "Defold 1.14.1 packaged wire test passed with default gzip and Retry-After. The downloaded release ZIP passed 26/26 capture scenarios on harness 0.9.0 and 30/30 on each of 1.36.0 and 1.37.0."
+    },
+    {
+      "platform": "Lua 5.1",
+      "sdk_commit": "e7c7663aa385f8364be7e3de8fd627e34cdf7064",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "RETRY",
+        "FLAGS-HTTP",
+        "EXPOSURE-DEDUPE"
+      ],
+      "note": "Finite retry budgets retained FIFO entries through cooldown. Flag tests covered transport errors, refusal details and HTTP status classes. The 257th distinct assignment evicted only the oldest dedupe entry."
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "e7c7663aa385f8364be7e3de8fd627e34cdf7064",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "DEFOLD-WIRE"
+      ],
+      "note": "The development ZIP sent gzip by default on Defold 1.13.1 and 1.14.1. A separate 1.14.1 run explicitly disabled compression and sent plain JSON."
+    },
+    {
+      "platform": "HTML5",
+      "sdk_commit": "e7c7663aa385f8364be7e3de8fd627e34cdf7064",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "DEFOLD-WIRE"
+      ],
+      "note": "Chrome ran the development ZIP on Defold 1.14.1. The receiver decoded default gzip through CORS and verified the original batch on retry after the server deadline."
+    },
+    {
+      "platform": "HTML5",
+      "sdk_commit": "d58cde5f09d96d688260a4b527f94aee715f6bbe",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "DEFOLD-WIRE"
+      ],
+      "note": "Defold 1.14.1 release ZIP in Chrome sent gzip batches through CORS. The receiver decoded the complete JSON and checked stable events after Retry-After."
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "d58cde5f09d96d688260a4b527f94aee715f6bbe",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "UPSTREAM-CAPTURE-V0",
+        "DEFOLD-WIRE"
+      ],
+      "note": "Defold 1.14.1 release ZIP passed 26/26 on harness 0.9.0, 30/30 on 1.36.0 and 30/30 on 1.37.0. Wire tests validated gzip and default JSON on retry. [Scenario reports](upstream-compliance.md)."
+    },
+    {
+      "platform": "Desktop Windows",
+      "sdk_commit": "9ffc48c95531bb0cc6854f088bd69e6e954985f0",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Windows release-sample checks passed on Defold 1.13.1 and 1.14.1 at the tagged commit.",
+      "cases": [
+        "DEFOLD-WIRE"
+      ]
+    },
+    {
+      "platform": "HTML5",
+      "sdk_commit": "9ffc48c95531bb0cc6854f088bd69e6e954985f0",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Packaged v0.2.0 passed the browser wire test with Retry-After.",
+      "cases": [
+        "DEFOLD-WIRE"
+      ]
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "9ffc48c95531bb0cc6854f088bd69e6e954985f0",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Packaged v0.2.0 passed all 26 applicable capture contracts and the wire test with Retry-After.",
+      "cases": [
+        "UPSTREAM-CAPTURE-V0",
+        "DEFOLD-WIRE"
+      ]
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "automated",
+      "result": "failed",
+      "note": "Upstream harness 0.9.0 on Apple Silicon, Defold 1.14.1. Of 26 applicable client capture scenarios, 22 passed and four failed. Two assertions require caller-supplied IDs, one requires a token on the individual event and one requires a configurable capture retry limit. [Method and results](upstream-compliance.md).",
+      "cases": [
+        "UPSTREAM-CAPTURE-V0"
+      ]
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "fa2d0602ea63b23b94a6f8008bd9e6bc0a961bce",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.14.1 on Apple Silicon. The pinned upstream harness passed all 26 applicable legacy client capture contracts. [Results and exact archive](upstream-compliance.md).",
+      "cases": [
+        "UPSTREAM-CAPTURE-V0"
+      ]
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "fa2d0602ea63b23b94a6f8008bd9e6bc0a961bce",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.13.1 and 1.14.1 release samples honored an eight-second Retry-After response and resent the original batch. Packaged sample also verified flags, exposure, persisted consent and installation ID.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "HTML5",
+      "sdk_commit": "fa2d0602ea63b23b94a6f8008bd9e6bc0a961bce",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.13.1 and 1.14.1 release samples honored an eight-second Retry-After response and resent the original batch. Packaged sample also verified flags, exposure, persisted consent and installation ID.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "Lua 5.1",
+      "sdk_commit": "39ba3c65100423965c4460f6d98dbe09b55ac4b7",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Lua 5.1.5 with fake clock, storage, and transport.",
+      "cases": [
+        "SETUP",
+        "INSTALL",
+        "CAPTURE",
+        "NULLS",
+        "BATCH",
+        "RETRY",
+        "CAPACITY",
+        "CONSENT",
+        "FLAGS-HTTP",
+        "FLAGS-VALUE",
+        "FLAGS-PAYLOAD",
+        "FLAGS-CACHE",
+        "EXPOSURE",
+        "EXPOSURE-DEDUPE",
+        "EXPOSURE-FALSE",
+        "EXPOSURE-GUARDS"
+      ]
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "39ba3c65100423965c4460f6d98dbe09b55ac4b7",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.14.1, Apple Silicon desktop, macOS 26.6.1, using the packaged sample dependency.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "39ba3c65100423965c4460f6d98dbe09b55ac4b7",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.13.1, Apple Silicon desktop, macOS 26.6.1, using the packaged sample dependency.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "HTML5",
+      "sdk_commit": "39ba3c65100423965c4460f6d98dbe09b55ac4b7",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.14.1, Chrome 158.0.8127.37, WebAssembly and cross-origin mock HTTP, using the packaged sample dependency.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "HTML5",
+      "sdk_commit": "39ba3c65100423965c4460f6d98dbe09b55ac4b7",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.13.1, Chrome 158.0.8127.37, WebAssembly and cross-origin mock HTTP, using the packaged sample dependency.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "iOS",
+      "sdk_commit": "39ba3c65100423965c4460f6d98dbe09b55ac4b7",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.14.1, iOS 26.5 simulator on Apple Silicon, using the packaged sample dependency.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "Android",
+      "sdk_commit": "39ba3c65100423965c4460f6d98dbe09b55ac4b7",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.14.1, Android API 36 ARM64 emulator, using the packaged sample dependency.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "39ba3c65100423965c4460f6d98dbe09b55ac4b7",
+      "kind": "live-posthog",
+      "result": "passed",
+      "note": "Defold 1.14.1, v0.1.0 ZIP (SHA-256 cfd22f618884f9fc253a0649a4ec3aee2071e0f1fcaa87416812812c91c5b252), US Cloud. Flags returned HTTP 200 with zero assignments. Batch returned HTTP 200 and status Ok for one explicit verification event.",
+      "cases": [
+        "LIVE-HTTP"
+      ]
+    },
+    {
+      "platform": "Lua 5.1",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Lua 5.1.5 capture, flags and exposure suites, including shared clients and late callbacks.",
+      "cases": [
+        "SETUP",
+        "INSTALL",
+        "CAPTURE",
+        "NULLS",
+        "BATCH",
+        "RETRY",
+        "CAPACITY",
+        "CONSENT",
+        "FLAGS-HTTP",
+        "FLAGS-VALUE",
+        "FLAGS-PAYLOAD",
+        "FLAGS-CACHE",
+        "EXPOSURE",
+        "EXPOSURE-DEDUPE",
+        "EXPOSURE-FALSE",
+        "EXPOSURE-GUARDS"
+      ]
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.13.1 and 1.14.1, Apple Silicon. Packaged SDK SHA-256 a3a937d117d35ea0034d18adf2594404bdaa4058cc2a40412c2c486d9d57be20 used for all packaged tests of this commit.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "HTML5",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.13.1 and 1.14.1, WebAssembly in Chrome and macOS WKWebView against the mock HTTP service.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "Android",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "automated",
+      "result": "passed",
+      "note": "API 36 ARM64 emulator. Defold 1.13.1 debug and 1.14.1 debug and release. The first release run timed out during emulator startup. The release rerun passed.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "iOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.14.1, iOS 26.5 ARM64 simulator.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "iOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "automated",
+      "result": "blocked",
+      "note": "Defold 1.13.1 lacks an ARM64 simulator target. The Intel simulator build could not install on the available runtime.",
+      "cases": []
+    },
+    {
+      "platform": "iOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "physical-device",
+      "result": "blocked",
+      "note": "Defold 1.14.1 signed sample installed on a physical iPhone. Device lock prevented launch.",
+      "cases": []
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.14.1. A fresh process drained 835 queued events after forced termination with the original installation ID, FIFO ordering and unique event UUIDs. Opt-out survived a second forced termination.",
+      "cases": [
+        "INSTALL"
+      ]
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "live-posthog",
+      "result": "passed",
+      "note": "Defold 1.14.1, US Cloud. Flags returned HTTP 200 with zero assignments. Batch returned HTTP 200 and status Ok for a verification event.",
+      "cases": [
+        "LIVE-HTTP"
+      ]
+    },
+    {
+      "platform": "Desktop Linux",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.13.1 and 1.14.1 release bundles with Xvfb on Linux ARM64 and emulated Linux x86-64.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "Desktop Windows",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Defold 1.13.1 and 1.14.1 Windows x64 release executables under Wine 9.0.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    },
+    {
+      "platform": "Desktop Linux",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "automated",
+      "result": "failed",
+      "note": "Separate Defold 1.14.1 headless-engine attempt returned flags_http_0. The local server received no flags request. The packaged graphical engine passed.",
+      "cases": [
+        "DEFOLD-WIRE"
+      ]
+    },
+    {
+      "platform": "Desktop Windows",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "automated",
+      "result": "failed",
+      "note": "Separate Defold 1.14.1 headless-engine attempt returned flags_http_0. The local server received no flags request. The packaged graphical engine passed.",
+      "cases": [
+        "DEFOLD-WIRE"
+      ]
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "live-posthog",
+      "result": "passed",
+      "note": "Defold 1.13.1 and 1.14.1 on Apple Silicon. The packaged SDK ran against a live self-hosted PostHog FOSS instance. Flags returned HTTP 200 with zero assignments. The batch endpoint acknowledged a verification event with HTTP 200 and status Ok.",
+      "cases": [
+        "LIVE-HTTP"
+      ]
+    },
+    {
+      "platform": "HTML5",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "live-posthog",
+      "result": "passed",
+      "note": "Defold 1.14.1 WebAssembly release in Chrome, cross-origin HTTPS. The packaged SDK ran against a live self-hosted PostHog FOSS instance. Flags returned HTTP 200 with zero assignments. The batch endpoint acknowledged a verification event with HTTP 200 and status Ok.",
+      "cases": [
+        "LIVE-HTTP"
+      ]
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "live-posthog",
+      "result": "passed",
+      "note": "Defold 1.14.1, packaged SDK against a live self-hosted experiment. Two anonymous installations received control and test respectively. For each, two expose calls produced one stored $feature_flag_called with the evaluation request ID. Its installation ID and variant matched the subsequent stored verification event. The server returned legacy multivariate assignments.",
+      "cases": [
+        "LIVE-HTTP",
+        "EXPOSURE-DEDUPE"
+      ]
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "live-posthog",
+      "result": "passed",
+      "note": "Defold 1.14.1, packaged SDK and US Cloud. Two anonymous installations received control and test under config version 1. Each called expose twice. A project query found one stored $experiment_exposure with the matching evaluation request ID and one verification event per installation, both with the applied variant. A separate query confirmed the earlier smoke event.",
+      "cases": [
+        "LIVE-HTTP",
+        "EXPOSURE-DEDUPE"
+      ]
+    },
+    {
+      "platform": "iOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "physical-device",
+      "result": "passed",
+      "note": "iPhone 15 Pro Max, iOS 27.2.1, Defold 1.14.1 signed debug sample using the packaged SDK. US Cloud returned HTTP 200 for flags and acknowledged the batch. A project query found exactly one stored verification event.",
+      "cases": [
+        "LIVE-HTTP"
+      ]
+    },
+    {
+      "platform": "iOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "physical-device",
+      "result": "passed",
+      "note": "Same physical iPhone and debug build configuration, with a controlled HTTP receiver. After the queue reached its byte limit, an unavailable endpoint triggered backoff. The app lost and regained focus, then was killed. After relaunch, the receiver verified 665 events in FIFO order, with unique UUIDs and the same installation ID. Opt-out with a queued event survived a second kill. After opt-in only the new event arrived. During the one-capture-per-frame fill, capture took 2.211 ms median, 2.980 ms p95 and 6.738 ms maximum. Frame intervals were 16.673 ms median and 16.782 ms p95, with a 3567.658 ms maximum during a run that included a focus interruption.",
+      "cases": [
+        "INSTALL",
+        "CAPACITY"
+      ]
+    },
+    {
+      "platform": "Android",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "physical-device",
+      "result": "passed",
+      "note": "Pixel 8, Android 17, Defold 1.14.1 debug sample using the packaged SDK. US Cloud returned HTTP 200 for flags and batch, and a project query found the verification event once. In a separate run with airplane mode enabled and Wi-Fi disabled, the SDK queued four numbered events and entered retry backoff. The app was force-stopped while offline. After reconnect and cold launch, Cloud stored all four events once each under the original installation ID.",
+      "cases": [
+        "INSTALL",
+        "LIVE-HTTP"
+      ]
+    },
+    {
+      "platform": "Android",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "physical-device",
+      "result": "passed",
+      "note": "Same physical Pixel 8 and debug build configuration, using a controlled HTTP receiver. After backgrounding, foregrounding, force-stop and cold launch, all 665 queued events arrived in FIFO order with unique UUIDs and the original installation ID. Opt-out persisted across another force-stop, blocked capture, and cleared the queued event. After opt-in, only the new event arrived. During the one-capture-per-frame fill, capture took 1.016 ms median, 2.381 ms p95 and 4.578 ms maximum. Frame intervals were 8.263 ms median, 10.824 ms p95 and 15.278 ms maximum.",
+      "cases": [
+        "INSTALL",
+        "CAPACITY"
+      ]
+    },
+    {
+      "platform": "iOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "physical-device",
+      "result": "passed",
+      "note": "iPhone 15 Pro Max, Defold 1.14.1 packaged SDK. After an online flags response, airplane mode with Wi-Fi off caused the next request to fail. The sample queued four numbered events, observed batch backoff, and saved an offline checkpoint. After Wi-Fi returned, a Cloud query found zero matching events. The test runner terminated the remaining sample process and cold-launched the app. It recovered the checkpoint and original installation ID. A fresh US Cloud query found each event exactly once under that ID.",
+      "cases": [
+        "INSTALL",
+        "LIVE-HTTP"
+      ]
+    },
+    {
+      "platform": "HTML5",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "live-posthog",
+      "result": "passed",
+      "note": "Two browser installations received different assignments. PostHog Cloud recorded the corresponding exposures and subsequent attributed events.",
+      "cases": [
+        "EXPOSURE"
+      ]
+    },
+    {
+      "platform": "HTML5",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "live-posthog",
+      "result": "passed",
+      "note": "A separate automated demo race in the development game produced one open, one race start and one finish in Cloud for the same installation. The stored course, third-place result and 16.6-second finish matched the game.",
+      "cases": [
+        "GAME-RACE"
+      ]
+    },
+    {
+      "platform": "iOS",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "physical-device",
+      "result": "passed",
+      "note": "Physical iPhone development build verified opt-in race event delivery and opt-out suppression on PostHog Cloud.",
+      "cases": [
+        "GAME-RACE",
+        "PROXY-DELIVERY",
+        "GAME-OPT-OUT"
+      ]
+    },
+    {
+      "platform": "Android",
+      "sdk_commit": "693af97dce2784975dafc4ce19bc687c414d3cbb",
+      "kind": "physical-device",
+      "result": "passed",
+      "note": "Pixel 8 development build verified opt-in race event delivery and opt-out suppression on PostHog Cloud.",
+      "cases": [
+        "GAME-RACE",
+        "PROXY-DELIVERY",
+        "GAME-OPT-OUT"
+      ]
+    },
+    {
+      "platform": "Desktop Windows",
+      "sdk_commit": "3d5263132e16e0ac3db22e94c646977ecd2fefe2",
+      "kind": "automated",
+      "result": "passed",
+      "note": "Native x64 Windows Server 2025 runner with Mesa software OpenGL. Defold 1.13.1 and 1.14.1 each fetched the SDK ZIP and ran the release sample. The receiver checked flag evaluation, exposure, identical retry after a 503, attributed capture and persistence. The sample checked opt-out across client recreation.",
+      "cases": [
+        "DEFOLD-WIRE",
+        "INSTALL",
+        "NULLS"
+      ]
+    }
+  ],
+  "release_artifact": {
+    "tag": "v0.4.0",
+    "file": "posthog-defold.zip",
+    "sha256": "9c4ae528c346f57d211f4217b9a36fd67d25ab95f478b0d09b5a9ea9d47b143f"
+  },
+  "verification_pending": [
+    {
+      "kind": "live-posthog",
+      "scope": "Live config-version-2 experiment evaluation. The Cloud test project rejected creation of a version-2 rule with HTTP 400 because filters.version is reserved"
+    }
+  ]
+}

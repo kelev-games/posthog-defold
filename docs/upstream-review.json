@@ -1,0 +1,10 @@
+{
+  "SDK specs": {
+    "commit": "8520dc471e02efa6b2e38cd365f0b855780e730f",
+    "disposition": "Reviewed the nine commits since the accepted pin. Changes cover local/server flag evaluation, PHP API naming, replay, AI evaluation, tracing headers and MCP analytics. Defold evaluates flags remotely. No change to its shipped capture and flag interfaces was identified."
+  },
+  "SDK harness": {
+    "commit": "df105d501dceec434d6370d432b813507675cb17",
+    "disposition": "The v0.3.0 release passed 30/30 batch-format capture scenarios on 1.36.0 and 1.37.0. Timestamp override and gzip are verified. The accepted 0.9.0 client profile remains a separate regression check."
+  }
+}

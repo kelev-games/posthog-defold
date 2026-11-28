@@ -1,0 +1,25 @@
+{
+  "defold": [
+    {
+      "version": "1.14.1",
+      "revision": "ee283d4dad9fa451dd6399d83602e1dc25133681",
+      "bob_url": "https://d.defold.com/archive/ee283d4dad9fa451dd6399d83602e1dc25133681/bob/bob.jar",
+      "bob_sha256": "f47e0d21fee84c3c1f56adfe5feb1c328f83df9e4fe26f2616a5392b9b710b45"
+    },
+    {
+      "version": "1.13.1",
+      "revision": "574678c7d44be490d874fbed2d0ae6211feec4d9",
+      "bob_url": "https://d.defold.com/archive/574678c7d44be490d874fbed2d0ae6211feec4d9/bob/bob.jar",
+      "bob_sha256": "8f2b1381fd4d0fb92816403cd0056cb7db5ad4083615be8dcc2d868fb4939938"
+    }
+  ],
+  "java": {
+    "distribution": "Eclipse Temurin",
+    "release": "25.0.4.1+1"
+  },
+  "lua": {
+    "version": "5.1.5",
+    "url": "https://www.lua.org/ftp/lua-5.1.5.tar.gz",
+    "sha256": "2640fc56a795f29d28ef15e13c34a47e223960b0240e8cb0a82d9b0738695333"
+  }
+}

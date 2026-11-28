@@ -1,0 +1,15 @@
+[project]
+title = PostHog SDK Sample
+
+[bootstrap]
+main_collection = /main/main.collectionc
+
+[display]
+width = 480
+height = 270
+
+[android]
+package = org.example.posthogsdk
+
+[ios]
+bundle_identifier = org.example.posthogsdk
