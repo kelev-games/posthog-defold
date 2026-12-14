@@ -1,6 +1,6 @@
 # Contributing to the Defold community SDK
 
-Kelev Games maintains this SDK and reviews changes here. For a bug report,
+Kelev Games maintains this SDK. For a bug report,
 include the SDK tag, Defold version, platform, reproduction steps, and expected
 and observed results. Remove credentials and player data from examples and
 logs. For a feature request, describe what the game needs to do.
@@ -20,9 +20,15 @@ commands, platforms, and remaining gaps in the PR. [Development commands](README
 
 Contributors own their submissions, including AI-assisted changes. Review
 the diff, explain the design, disclose agent assistance, and share reproducible
-evidence. Request human review for agent-authored changes. Share only context
-suitable for a public repository. Contributions are licensed under the
-[MIT license](LICENSE).
+evidence. Share only context suitable for a public repository. Contributions
+are licensed under the [MIT license](LICENSE).
+
+This project uses CI and CodeRabbit for pull request review. Human approval
+is optional. Check the required CI results and CodeRabbit’s latest review
+for the current commit. Address actionable feedback and rerun affected tests.
+If automatic review did not start, use **Trigger review** in CodeRabbit’s
+status comment or comment `@coderabbitai review` on the PR. If CodeRabbit
+skips a bot-authored PR, report the reason separately from the CI results.
 
 For releases, describe user-visible changes, compatibility implications, and
 migration steps. Choose a semantic version, synchronize the SDK version sent
