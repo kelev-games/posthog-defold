@@ -88,7 +88,8 @@ rerun the affected tests, and record the evidence in the same PR.
 Contract or FOSS protocol drift starts a read-only macOS comparison when
 first detected and when the candidate harness changes. While review is
 pending, Monday and manual runs repeat the comparison. The issue records
-the candidate SHA for scheduling only. Check the Actions run for results
+the candidate SHA and each pending comparison source for scheduling.
+Check the Actions run for results
 and rerun a failed comparison from Actions. PRs touching the comparison
 runner or parity records also run it. Both harnesses exercise the same
 tagged SDK in a packaged game. The job summary lists the results.

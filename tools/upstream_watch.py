@@ -66,7 +66,7 @@ def impact(matrix, name, files):
 def changes(matrix, reviewed):
     notices = []
     harness = None
-    compare = False
+    drift = []
     for name, ref in matrix["references"].items():
         url = ref["url"]
         repo = url.removeprefix("https://github.com/")
@@ -102,7 +102,7 @@ def changes(matrix, reviewed):
                       "SDK specs": "Triage contract changes for implemented Defold capabilities.",
                       "SDK harness": "Compare selected capture scenarios and archive both reports."}[name]
         if name in {"SDK harness", "SDK specs", "PostHog FOSS"}:
-            compare = True
+            drift.append(name)
         summary = ""
         if name in {"Unity", "SDK specs"}:
             diff = api(f"repos/{repo}/compare/{previous}...{current}")
@@ -110,19 +110,21 @@ def changes(matrix, reviewed):
         notices.append(f"- **{name}** ({label}) — {detail} "
                        f"[Compare `{previous[:8]}` to `{current[:8]}`]({url}/compare/{previous}...{current}). "
                        f"Accepted pin: `{ref['commit'][:8]}`.{summary}")
-    return notices, harness if compare else None
+    return notices, harness if drift else None, drift
 
 
-def publish(repo, notices, candidate=None):
+def publish(repo, notices, candidate=None, drift=()):
     issues = json.loads(gh("api", "--paginate", "--slurp",
                            f"repos/{repo}/issues?state=all&creator=github-actions%5Bbot%5D&per_page=100"))
     matches = [issue for page in issues for issue in page if MARKER in (issue["body"] or "") and "pull_request" not in issue]
     if len(matches) > 1:
         raise RuntimeError("Multiple upstream tracking issues found")
     issue = next(iter(matches), None)
-    marker = f"<!-- capture candidate {candidate} -->" if candidate else ""
-    new_candidate = bool(candidate and (not issue or issue["state"] != "open" or marker not in issue["body"]))
-    body = (MARKER + marker + "\n\nDaily comparison against reviewed PostHog revisions. "
+    previous = issue["body"] if issue and issue["state"] == "open" else ""
+    markers = [f"<!-- capture candidate {candidate} -->"] if candidate else []
+    markers.extend(f"<!-- pending {name} -->" for name in drift)
+    needs_comparison = any(marker not in previous for marker in markers)
+    body = (MARKER + "".join(markers) + "\n\nDaily comparison against reviewed PostHog revisions. "
             f"[Watch runs](https://github.com/{repo}/actions/workflows/upstream-watch.yml)\n\n"
             + "\n".join(notices) + "\n\nRecord the reviewed upstream SHA and disposition in "
             "`docs/upstream-review.json`. Advance accepted pins only after verifying the SDK.")
@@ -142,7 +144,7 @@ def publish(repo, notices, candidate=None):
         endpoint, method = f"repos/{repo}/issues", "POST"
     subprocess.run(["gh", "api", "--method", method, endpoint, "--input", "-", "--silent"],
                    input=json.dumps(payload), text=True, check=True)
-    return new_candidate
+    return needs_comparison
 
 
 if __name__ == "__main__":
@@ -151,14 +153,14 @@ if __name__ == "__main__":
     args = parser.parse_args()
     matrix = json.loads((ROOT / "docs/parity.json").read_text())
     records = json.loads((ROOT / "docs/upstream-review.json").read_text())
-    notices, candidate = changes(matrix, reviewed_commits(matrix, records))
+    notices, candidate, drift = changes(matrix, reviewed_commits(matrix, records))
     report = "\n".join(notices) or "Reviewed references are current."
     print(report)
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a") as stream:
             print(report, file=stream)
-    new_candidate = publish(args.publish, notices, candidate) if args.publish else False
+    needs_comparison = publish(args.publish, notices, candidate, drift) if args.publish else False
     if output := os.environ.get("GITHUB_OUTPUT"):
         with open(output, "a") as stream:
             print("candidate=" + (candidate or ""), file=stream)
-            print(f"new_candidate={str(new_candidate).lower()}", file=stream)
+            print(f"needs_comparison={str(needs_comparison).lower()}", file=stream)
