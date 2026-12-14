@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 from urllib.parse import quote
@@ -30,6 +31,38 @@ def file_revision(repo, ref, path):
     raise RuntimeError(result.stderr.strip())
 
 
+def reviewed_commits(matrix, records):
+    for name, record in records.items():
+        if (name not in matrix["references"] or not re.fullmatch("[0-9a-f]{40}", record["commit"])
+                or not record["disposition"].strip()):
+            raise ValueError(f"Invalid review for {name}")
+    return {name: record["commit"] for name, record in records.items()}
+
+
+def impact(matrix, name, files):
+    paths = {f[key] for f in files for key in ("filename", "previous_filename") if key in f}
+    cases = {case for case, entry in matrix["cases"].items()
+             if entry["reference"] == name and entry["path"] in paths}
+    for row in matrix["rows"]:
+        if row["reference"] == name and row["path"] in paths:
+            cases.update(row["acceptance"])
+    lines = []
+    if cases:
+        lines.append("Check Defold cases " + ", ".join(f"`{case}`" for case in sorted(cases)) + ".")
+    prefix, suffix = (("acceptance/", ".feature") if name == "SDK specs"
+                      else ("com.posthog.unity/Runtime/", ".cs"))
+    sources = sorted(quote(path.removeprefix(prefix)) for path in paths
+                     if path.startswith(prefix) and path.endswith(suffix))
+    if sources:
+        listing = ", ".join(f"`{path}`" for path in sources[:20])
+        if len(sources) > 20:
+            listing += f" and {len(sources) - 20} more"
+        lines.append(f"Changed sources include {listing}.")
+    if len(files) >= 300:
+        lines.append("GitHub's file list may be incomplete. Check the full diff locally.")
+    return "".join("\n  - " + line for line in lines)
+
+
 def changes(matrix, reviewed):
     notices = []
     harness = None
@@ -43,6 +76,7 @@ def changes(matrix, reviewed):
         if name in {"Unity", "SDK harness"}:
             label = api(f"repos/{repo}/releases/latest")["tag_name"]
             target = quote(label, safe="")
+            label = f"[{target}]({url}/releases/tag/{target})"
         current = api(f"repos/{repo}/commits/{target}")["sha"]
         if name == "SDK harness":
             harness = current
@@ -69,28 +103,35 @@ def changes(matrix, reviewed):
                       "SDK harness": "Compare selected capture scenarios and archive both reports."}[name]
         if name in {"SDK harness", "SDK specs", "PostHog FOSS"}:
             compare = True
+        summary = ""
+        if name in {"Unity", "SDK specs"}:
+            diff = api(f"repos/{repo}/compare/{previous}...{current}")
+            summary = impact(matrix, name, diff["files"])
         notices.append(f"- **{name}** ({label}) — {detail} "
                        f"[Compare `{previous[:8]}` to `{current[:8]}`]({url}/compare/{previous}...{current}). "
-                       f"Accepted pin: `{ref['commit'][:8]}`.")
+                       f"Accepted pin: `{ref['commit'][:8]}`.{summary}")
     return notices, harness if compare else None
 
 
-def publish(repo, notices):
+def publish(repo, notices, candidate=None):
     issues = json.loads(gh("api", "--paginate", "--slurp",
                            f"repos/{repo}/issues?state=all&creator=github-actions%5Bbot%5D&per_page=100"))
     matches = [issue for page in issues for issue in page if MARKER in (issue["body"] or "") and "pull_request" not in issue]
     if len(matches) > 1:
         raise RuntimeError("Multiple upstream tracking issues found")
     issue = next(iter(matches), None)
-    body = (MARKER + "\n\nWeekly comparison against reviewed PostHog revisions.\n\n"
+    marker = f"<!-- capture candidate {candidate} -->" if candidate else ""
+    new_candidate = bool(candidate and (not issue or issue["state"] != "open" or marker not in issue["body"]))
+    body = (MARKER + marker + "\n\nDaily comparison against reviewed PostHog revisions. "
+            f"[Watch runs](https://github.com/{repo}/actions/workflows/upstream-watch.yml)\n\n"
             + "\n".join(notices) + "\n\nRecord the reviewed upstream SHA and disposition in "
             "`docs/upstream-review.json`. Advance accepted pins only after verifying the SDK.")
     if not notices and not issue:
-        return
+        return False
     if issue:
         state = "open" if notices else "closed"
         if issue["state"] == state and (not notices or issue["body"] == body):
-            return
+            return False
         payload = {"state": state}
         if notices:
             payload["body"] = body
@@ -101,6 +142,7 @@ def publish(repo, notices):
         endpoint, method = f"repos/{repo}/issues", "POST"
     subprocess.run(["gh", "api", "--method", method, endpoint, "--input", "-", "--silent"],
                    input=json.dumps(payload), text=True, check=True)
+    return new_candidate
 
 
 if __name__ == "__main__":
@@ -109,10 +151,14 @@ if __name__ == "__main__":
     args = parser.parse_args()
     matrix = json.loads((ROOT / "docs/parity.json").read_text())
     records = json.loads((ROOT / "docs/upstream-review.json").read_text())
-    notices, candidate = changes(matrix, {name: entry["commit"] for name, entry in records.items()})
-    print("\n".join(notices) or "Reviewed references are current.")
+    notices, candidate = changes(matrix, reviewed_commits(matrix, records))
+    report = "\n".join(notices) or "Reviewed references are current."
+    print(report)
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a") as stream:
+            print(report, file=stream)
+    new_candidate = publish(args.publish, notices, candidate) if args.publish else False
     if output := os.environ.get("GITHUB_OUTPUT"):
         with open(output, "a") as stream:
             print("candidate=" + (candidate or ""), file=stream)
-    if args.publish:
-        publish(args.publish, notices)
+            print(f"new_candidate={str(new_candidate).lower()}", file=stream)

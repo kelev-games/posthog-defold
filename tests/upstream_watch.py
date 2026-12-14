@@ -7,8 +7,67 @@ from tools import upstream_watch as watch
 
 
 class UpstreamMonitorTests(unittest.TestCase):
+    def test_review_records(self):
+        matrix = json.loads((watch.ROOT / "docs/parity.json").read_text())
+        records = json.loads((watch.ROOT / "docs/upstream-review.json").read_text())
+        watch.reviewed_commits(matrix, records)
+        for name, sha, note in [("Unity", "main", "reviewed"), ("Unity", "a" * 40, " "),
+                                ("Unknown", "a" * 40, "reviewed")]:
+            with self.assertRaises(ValueError):
+                watch.reviewed_commits(matrix, {name: {"commit": sha, "disposition": note}})
+
+    def test_release_and_spec_impact(self):
+        matrix = {
+            "references": {
+                "Unity": {"url": "https://github.com/org/unity", "commit": "u"},
+                "SDK specs": {"url": "https://github.com/org/specs", "commit": "s"},
+                "SDK harness": {"url": "https://github.com/org/harness", "commit": "h"},
+            },
+            "rows": [{"reference": "Unity", "path": "old.cs", "acceptance": ["BATCH"]}],
+            "cases": {"EXPOSURE": {"reference": "SDK specs", "path": "removed.feature"}},
+        }
+        metadata = {
+            "repos/org/unity/releases/latest": {"tag_name": "v2"},
+            "repos/org/unity/commits/v2": {"sha": "unity"},
+            "repos/org/unity/compare/u...unity": {"files": [
+                {"filename": "com.posthog.unity/Runtime/New.cs", "previous_filename": "old.cs"}]},
+            "repos/org/specs/commits/HEAD": {"sha": "specs"},
+            "repos/org/specs/compare/s...specs": {"files": [
+                {"filename": "removed.feature"}, {"filename": "acceptance/public/new.feature"}]},
+            "repos/org/harness/releases/latest": {"tag_name": "v3"},
+            "repos/org/harness/commits/v3": {"sha": "h"},
+        }
+        with patch.object(watch, "api", side_effect=metadata.__getitem__):
+            notices, candidate = watch.changes(matrix, {})
+            self.assertEqual(candidate, "h")
+            self.assertIn("releases/tag/v2", notices[0])
+            self.assertIn("BATCH", notices[0])
+            self.assertIn("New.cs", notices[0])
+            self.assertIn("EXPOSURE", notices[1])
+            self.assertIn("new.feature", notices[1])
+            self.assertIsNone(watch.changes(matrix, {"SDK specs": "specs"})[1])
+
+    def test_large_comparison_warns_about_truncation(self):
+        files = [{"filename": f"acceptance/{i}.feature"} for i in range(300)]
+        summary = watch.impact({"cases": {}, "rows": []}, "SDK specs", files)
+        self.assertIn("280 more", summary)
+        self.assertIn("incomplete", summary)
+
     def issue(self, state, body):
         return json.dumps([[{"number": 10, "state": state, "body": body}]])
+
+    def test_comparison_on_new_candidate(self):
+        with patch.object(watch, "gh", return_value="[]") as gh, patch.object(watch.subprocess, "run") as post:
+            self.assertTrue(watch.publish("org/sdk", ["spec"], "first"))
+            body = json.loads(post.call_args.kwargs["input"])["body"]
+            gh.return_value = self.issue("open", body)
+            post.reset_mock()
+            self.assertFalse(watch.publish("org/sdk", ["spec"], "first"))
+            post.assert_not_called()
+            self.assertFalse(watch.publish("org/sdk", ["other spec"], "first"))
+            self.assertTrue(watch.publish("org/sdk", ["spec"], "second"))
+            gh.return_value = self.issue("closed", body)
+            self.assertTrue(watch.publish("org/sdk", ["spec"], "first"))
 
     def test_issue_lifecycle(self):
         with patch.object(watch, "gh", return_value="[]") as gh, patch.object(watch.subprocess, "run") as post:
