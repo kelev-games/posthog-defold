@@ -103,7 +103,26 @@ Review profile-only selection changes separately from added or removed contract
 definitions. A green capture job establishes no new flag or live-server coverage.
 When adopting a new harness pin, update the accepted profile alongside it.
 
-Dependabot groups action updates weekly. The PR checks verify the documented
+The PR checks verify the documented
 release URL, packaged version and checksum against GitHub’s release asset.
 The release on GitHub must already exist before changing the documented current
 release. Updating the reviewed upstream revisions never publishes an SDK.
+
+## Dependency security
+
+Keep [Dependabot alerts](https://github.com/kelev-games/posthog-defold/security/dependabot)
+and automatic security updates enabled in repository settings. Dependabot
+checks workflow action versions each weekday and groups routine upgrades.
+Security fixes stay separate for prompt review.
+
+The **Dependabot alerts** workflow checks all open alerts daily at 12:43 UTC,
+on changes to its configuration, and on manual dispatch. It fails on any
+open alert, including one without an available patch, or if the API cannot
+confirm the result. Public logs contain only an aggregate count and a link.
+Enable GitHub Actions failure notifications to receive reminders.
+
+Review the advisory in Security, check the proposed patch and pinned action
+SHA, and verify the SDK checks. For a CI-only pin update, confirm the diff,
+mark `visual:none` in the PR body and rerun the required visual-evidence
+check if needed. After merging, rerun **Dependabot alerts** on main to
+confirm resolution. Keep unresolved findings in Security.
