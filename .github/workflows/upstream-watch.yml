@@ -2,7 +2,15 @@ name: Upstream watch
 on:
   schedule:
     - cron: '17 13 * * 1'
+    - cron: '17 13 * * 0,2-6'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/upstream-watch.yml'
+      - 'tools/upstream_watch.py'
+      - 'docs/parity.json'
+      - 'docs/upstream-review.json'
 permissions:
   contents: read
   issues: write
@@ -13,6 +21,7 @@ jobs:
   check:
     outputs:
       candidate: ${{ steps.watch.outputs.candidate }}
+      needs_comparison: ${{ steps.watch.outputs.needs_comparison }}
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 10
@@ -29,7 +38,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
   comparison:
     needs: check
-    if: needs.check.outputs.candidate != ''
+    # Test newly pending references and harness releases immediately. Repeat weekly or on demand.
+    if: >-
+      needs.check.outputs.candidate != '' &&
+      (needs.check.outputs.needs_comparison == 'true' ||
+       github.event.schedule == '17 13 * * 1' || github.event_name == 'workflow_dispatch')
     permissions:
       contents: read
     uses: ./.github/workflows/compare-contracts.yml

@@ -62,8 +62,9 @@ and review GitHub's public-fork Actions and security reporting settings.
 
 ## Tracking upstream changes
 
-The weekly Upstream watch runs on Monday at 13:17 UTC. Maintainers can also run
-it from the Actions tab on the default branch. To preview findings from a
+Upstream watch runs daily at 13:17 UTC and after changes to the watch or
+review records land on main. Maintainers can also run it from the Actions
+tab on the default branch. To preview findings from a
 checkout, run `uv run --no-project tools/upstream_watch.py` with an authenticated
 GitHub CLI. Unity and the SDK harness are tracked by stable GitHub release.
 SDK specs are tracked by default-branch commit. For the FOSS server the
@@ -71,16 +72,28 @@ watch compares the contents of the protocol files referenced in the parity
 matrix, including deletions. The monitor's file scope does not cover changes
 confined to other server files.
 
-One tracking issue lists outstanding reviews. A run updates that issue when the
-findings change, closes it when all references are reviewed, and reopens it for
-later changes. After review, add the full upstream commit and the disposition
+The run summary and [tracking issue](https://github.com/kelev-games/posthog-defold/issues/2)
+link to releases and diffs. Unity runtime files and SDK acceptance scenarios
+appear alongside Defold cases mapped to changed paths, including renames.
+These are review suggestions. Check the full diff for changes outside the
+matrix or beyond GitHub's 300-file comparison limit.
+
+The watch updates the issue when findings change, closes it when all
+references are reviewed, and reopens it for later changes. After review,
+add the full upstream commit and the disposition
 to `docs/upstream-review.json`. This acknowledges the change. To adopt a new
 baseline, update the reference in `docs/parity.json`, check the matrix rows,
 rerun the affected tests, and record the evidence in the same PR.
 
-Contract or FOSS protocol drift starts a read-only macOS comparison. PRs
-touching the comparison runner or parity records also run it. Both harnesses
-exercise the same tagged SDK in a packaged game. The job summary lists the results. The downloadable Actions log includes the
+Contract or FOSS protocol drift starts a read-only macOS comparison when
+first detected and when the candidate harness changes. While review is
+pending, Monday and manual runs repeat the comparison. The issue records
+the candidate SHA and each pending comparison source for scheduling.
+Check the Actions run for results
+and rerun a failed comparison from Actions. PRs touching the comparison
+runner or parity records also run it. Both harnesses exercise the same
+tagged SDK in a packaged game. The job summary lists the results.
+The downloadable Actions log includes the
 harness output and five JSON records in the **Record comparison reports in the
 run log** step. They follow the repository’s workflow log retention period.
 To recover an individual report from a completed run, set `RUN_ID` to the
@@ -103,7 +116,26 @@ Review profile-only selection changes separately from added or removed contract
 definitions. A green capture job establishes no new flag or live-server coverage.
 When adopting a new harness pin, update the accepted profile alongside it.
 
-Dependabot groups action updates weekly. The PR checks verify the documented
-release URL, packaged version and checksum against GitHub’s release asset.
+The PR checks verify the documented release URL, packaged version and
+checksum against GitHub’s release asset.
 The release on GitHub must already exist before changing the documented current
 release. Updating the reviewed upstream revisions never publishes an SDK.
+
+## Dependency security
+
+Keep [Dependabot alerts](https://github.com/kelev-games/posthog-defold/security/dependabot)
+and automatic security updates enabled in repository settings. Dependabot
+checks workflow action versions each weekday and groups routine upgrades.
+Security fixes stay separate for prompt review.
+
+The **Dependabot alerts** workflow checks all open alerts daily at 12:43 UTC,
+on changes to its configuration, and on manual dispatch. It fails on any
+open alert, including one without an available patch, or if the API cannot
+confirm the result. Public logs contain only an aggregate count and a link.
+Enable GitHub Actions failure notifications to receive reminders.
+
+Review the advisory in Security, check the proposed patch and pinned action
+SHA, and verify the SDK checks. For a CI-only pin update, confirm the diff,
+mark `visual:none` in the PR body and rerun the required visual-evidence
+check if needed. After merging, rerun **Dependabot alerts** on main to
+confirm resolution. Keep unresolved findings in Security.
