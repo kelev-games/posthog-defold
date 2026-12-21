@@ -15,7 +15,7 @@ uv run --no-project tools/compliance/run.py \
   --report dist/upstream-compliance.json
 ```
 
-The default SDK revision is `HEAD`. Use `--ref v0.4.0` for the current release. The runner prints the revision and ZIP digest, stages its Lua modules in the sample, and builds and launches the graphical game. The upstream CLI writes per-scenario results to the requested JSON file and exits nonzero when a scenario fails.
+The default SDK revision is `HEAD`. Use `--ref v0.5.0` for the current release. The runner prints the revision and ZIP digest, stages its Lua modules in the sample, and builds and launches the graphical game. The upstream CLI writes per-scenario results to the requested JSON file and exits nonzero when a scenario fails.
 
 ## What runs
 
@@ -26,5 +26,7 @@ A harness capture calls the SDK’s public capture method. The adapter forwards 
 The pinned contract has 145 scenarios. It selects 26 legacy client capture scenarios. It excludes six server-only legacy capture scenarios, 16 server-only feature flag scenarios and 97 scenarios for the newer capture protocol. The SDK’s packaged wire and live experiment tests provide separate coverage for flags and exposure. [SDK verification matrix](parity.md#verification)
 
 ## Recorded result
+
+The v0.5.0 ZIP passed all 26 applicable client capture scenarios on harness 0.9.0 with Defold 1.14.1 on Apple Silicon macOS.
 
 The v0.4.0 library passed 26/26 applicable client capture scenarios on harness 0.9.0 and 30/30 batch-format capture scenarios on each of 1.36.0 and 1.37.0, using Defold 1.14.1 on Apple Silicon macOS. The verification matrix includes pre-launch results identified by their original SDK revisions. [Verification matrix](parity.md#verification)
