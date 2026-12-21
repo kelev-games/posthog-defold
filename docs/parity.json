@@ -26,6 +26,7 @@
     "v0.2",
     "v0.3",
     "v0.4",
+    "unreleased",
     "out-of-scope"
   ],
   "platforms": [
@@ -85,6 +86,12 @@
       "path": "acceptance/private/consent-gating.feature",
       "line": 24,
       "behavior": "Persist opt-out, clear capture, and ignore obsolete completions."
+    },
+    "PAUSE": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/consent-gating.feature",
+      "line": 24,
+      "behavior": "Defold extension. Block new events, flags and delivery while preserving eligible FIFO data and explicit withdrawal."
     },
     "FLAGS-HTTP": {
       "reference": "SDK specs",
@@ -423,6 +430,32 @@
         "BATCH",
         "RETRY"
       ]
+    },
+    {
+      "id": "PAUSE",
+      "reference": "SDK specs",
+      "path": "acceptance/private/consent-gating.feature",
+      "line": 24,
+      "symbol": "Defold paused option and pause()",
+      "behavior": "Start or enter a temporary pause without changing saved consent. Suppress preloads, retries, capture and exposure.",
+      "milestone": "unreleased",
+      "availability": "later",
+      "implementation": "intentional-difference",
+      "depends_on": ["OPT-OUT", "FLUSH"],
+      "acceptance": ["PAUSE"]
+    },
+    {
+      "id": "RESUME",
+      "reference": "SDK specs",
+      "path": "acceptance/private/consent-gating.feature",
+      "line": 24,
+      "symbol": "Defold resume(expected_distinct_id)",
+      "behavior": "Lift the pause for a matching SDK installation with consent. Leave deadlines and queue order intact.",
+      "milestone": "unreleased",
+      "availability": "later",
+      "implementation": "intentional-difference",
+      "depends_on": ["PAUSE", "OPT-IN"],
+      "acceptance": ["PAUSE"]
     },
     {
       "id": "OPT-OUT",

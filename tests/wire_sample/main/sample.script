@@ -13,7 +13,7 @@ function init(self)
         project_token = "sdk-sample-token",
         storage_id = sys.get_config_string("posthog.storage_id", "posthog-defold-sample"),
         host = host,
-        preload_flags = false,
+        paused = true,
         max_batch_size = 10,
     }
     local compression = sys.get_config_string("posthog.enable_compression")
@@ -21,6 +21,9 @@ function init(self)
     self.sdk = assert(posthog.new(self.config))
     local sdk = self.sdk
     check(sdk:opt_in())
+    local _, reason = sdk:reload_flags()
+    check(reason == "paused", "initial flag gate")
+    check(sdk:resume(sdk:distinct_id()))
     check(sdk:reload_flags(function(ok, err)
         check(ok, err)
         check(sdk:is_feature_enabled("off", true) == false, "explicit false")
@@ -37,6 +40,10 @@ function init(self)
             optional = json.null,
             ordered = { 1, json.null, 3 },
         }))
+        check(sdk:pause())
+        local _, blocked = sdk:flush()
+        check(blocked == "paused", "paused delivery")
+        check(sdk:resume(sdk:distinct_id()))
         check(sdk:flush())
         self.waiting_for_delivery = true
     end))
@@ -59,6 +66,7 @@ function update(self)
     local _, err = self.sdk:capture("must_not_be_delivered")
     check(err == "opted_out", "capture consent gate")
     check(self.sdk:opt_in())
+    check(self.sdk:resume(id))
     check(self.sdk:capture("sample_storage_verified"))
     check(self.sdk:flush())
 end

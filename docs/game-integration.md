@@ -53,6 +53,37 @@ function on_message(self, message_id, message, sender)
 end
 ```
 
+### Refreshing an existing decision (unreleased)
+
+When eligibility expires, pause before the next update or event. At cold
+launch, use `paused = true` in the initial configuration. The game must
+associate queued data with its own installation across restarts. Treat an
+unknown or changed owner as ineligible and complete the revocation path
+before enabling a new installation.
+
+```lua
+-- At the start of a refresh
+analytics:pause()
+local expected_id = analytics:distinct_id()
+
+-- Call only for the current request after verifying game installation
+-- ownership, saved consent and an affirmative policy decision.
+local function on_approved()
+    local resumed, reason = analytics:resume(expected_id)
+    if not resumed then return nil, reason end
+    analytics:flush() -- Give short sessions a chance to send immediately.
+    analytics:reload_flags()
+    return true
+end
+```
+
+Ignore superseded callbacks. Keep the pause on timeout and discard events
+that occur before approval. If consent was previously withdrawn, save a
+new explicit grant with `opt_in()` before resuming. An eligibility refresh
+alone cannot grant consent.
+
+### Game configuration and recovery
+
 Set `project_token` under `[posthog]` in your game's `game.project`.
 On each launch, restore the game’s saved measurement preference and send
 `analytics_consent_granted` or `analytics_consent_revoked` to the owning

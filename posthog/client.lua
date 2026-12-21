@@ -57,9 +57,11 @@ function Client.new(config, adapters)
     assert(config.enable_compression == nil or type(config.enable_compression) == "boolean", "invalid enable_compression")
     assert(config.storage_id == nil or type(config.storage_id) == "string", "invalid storage_id")
     assert(config.opted_out == nil or type(config.opted_out) == "boolean", "invalid opted_out")
+    assert(config.paused == nil or type(config.paused) == "boolean", "invalid paused")
     assert(config.preload_flags == nil or type(config.preload_flags) == "boolean", "invalid preload_flags")
     assert(config.on_flags_loaded == nil or type(config.on_flags_loaded) == "function", "invalid on_flags_loaded")
     local self = setmetatable({
+        paused = config.paused == true,
         flags = {},
         exposures = {},
         exposure_slots = {},
@@ -102,7 +104,7 @@ function Client.new(config, adapters)
     self.queue_bytes = self.queue_bytes or 0
     self.flush_at_time = self.io.now() + self.flush_interval
     active_clients[scope] = self
-    if not self.opted_out and config.preload_flags ~= false then self:reload_flags() end
+    if not self.opted_out and not self.paused and config.preload_flags ~= false then self:reload_flags() end
     return self
 end
 
@@ -140,6 +142,25 @@ local function notify(callback, success, err)
     end
 end
 
+-- A temporary eligibility check is independent of durable consent. A batch
+-- already sent may still acknowledge its prefix, but cannot start another.
+function Client:pause()
+    self.paused = true
+    local request = self.flag_request
+    self.flag_request = nil
+    if request then
+        for _, callback in ipairs(request.callbacks) do notify(callback, false, "paused") end
+    end
+    return true
+end
+
+function Client:resume(expected_distinct_id)
+    if self.opted_out then return nil, "opted_out" end
+    if self.state.id ~= expected_distinct_id then return nil, "installation_mismatch" end
+    self.paused = false
+    return true
+end
+
 function Client:opt_out()
     self.opted_out = true
     local flag_request = self.flag_request
@@ -172,6 +193,7 @@ end
 
 function Client:capture(event, properties, distinct_id, options)
     if self.opted_out then return nil, "opted_out" end
+    if self.paused then return nil, "paused" end
     if type(event) ~= "string" or not event:find("%S")
         or (properties ~= nil and type(properties) ~= "table") then
         return nil, "invalid_event"
@@ -307,6 +329,7 @@ end
 
 function Client:flush()
     if self.opted_out then return nil, "opted_out" end
+    if self.paused then return nil, "paused" end
     if self.batch_request then return false, "in_flight" end
     if #self.state.events == 0 then return false, "empty" end
     local now = self.io.now()
@@ -361,6 +384,7 @@ end
 function Client:reload_flags(callback)
     assert(callback == nil or type(callback) == "function", "invalid flags callback")
     if self.opted_out then return nil, "opted_out" end
+    if self.paused then return nil, "paused" end
     if self.flag_request then
         local callbacks = self.flag_request.callbacks
         if callback then callbacks[#callbacks + 1] = callback end
@@ -411,6 +435,7 @@ end
 -- Games call this only after applying the assigned variant. Reads stay silent.
 function Client:expose(key, applied_variant)
     if self.opted_out then return nil, "opted_out" end
+    if self.paused then return nil, "paused" end
     local entry = self.flags[key]
     if not entry or not entry.variant or entry.variant ~= applied_variant then
         return nil, "no_assignment"
@@ -464,6 +489,7 @@ function Client:expose(key, applied_variant)
 end
 
 function Client:update()
+    if self.paused or self.opted_out then return end
     local request = self.flag_request
     if request and request.retry_at and self.io.now() >= request.retry_at then
         self:_fetch_flags(request)

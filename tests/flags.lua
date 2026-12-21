@@ -10,6 +10,36 @@ local function client(options)
 end
 
 harness.run({
+    { "PAUSE cancels flag retries and ignores stale responses", function()
+        local sdk, h = client({paused = true})
+        local id = sdk:distinct_id()
+        eq(#h.requests, 0)
+        local _, err = sdk:reload_flags()
+        eq(err, "paused")
+        assert(sdk:resume(id))
+        local calls, reason = 0
+        local function complete(ok, failure)
+            calls, reason = calls + 1, failure
+        end
+        assert(sdk:reload_flags(complete))
+        assert(sdk:reload_flags(complete))
+        assert(sdk:pause())
+        eq(calls, 2)
+        eq(reason, "paused")
+        assert(sdk:resume(id))
+        assert(sdk:reload_flags(complete))
+        h.requests[1].reply(200, h:response({flags = {stale = {enabled = true}}}))
+        eq(sdk:get_flag("stale"), nil)
+        h.requests[2].reply(502)
+        assert(sdk:pause())
+        h:advance(60)
+        sdk:update()
+        assert(sdk:resume(id))
+        sdk:update()
+        eq(#h.requests, 2)
+        eq(calls, 3)
+        eq(reason, "paused")
+    end },
     { "FLAGS-HTTP FLAGS-CACHE", function()
         local loaded = 0
         local sdk, h, adapter = client({ on_flags_loaded = function() loaded = loaded + 1 end })
