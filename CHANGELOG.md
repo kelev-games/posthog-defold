@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - Pause capture and delivery during eligibility checks with `paused = true`
   or `client:pause()`. Resume for the same SDK installation after approval.

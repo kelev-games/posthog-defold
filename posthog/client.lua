@@ -239,7 +239,7 @@ function Client:capture(event, properties, distinct_id, options)
     end
     props.distinct_id = distinct_id
     props["$lib"] = "posthog-defold"
-    props["$lib_version"] = "0.4.0"
+    props["$lib_version"] = "0.5.0"
     props["$process_person_profile"] = false
     if distinct_id == self.state.id then
         for key, variant in pairs(self.applied_variants) do
