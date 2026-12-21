@@ -212,6 +212,45 @@ harness.run({
         eq(err, "queue_full")
         eq(#disk.disk.events, 8)
     end },
+    { "DELIVERY-STATS bounded snapshots and obsolete callbacks", function()
+        local sdk, h = client()
+        assert(sdk:capture("private", {identifier = "private"}))
+        assert(sdk:flush())
+        local snapshot = sdk:delivery_stats()
+        eq(snapshot.enqueued, 1)
+        eq(snapshot.in_flight, 1)
+        eq(snapshot.queue_depth, 1)
+        snapshot.queue_depth = 0
+        snapshot.dispatches = 100
+        h.requests[1].reply(0, "private response")
+        h:advance(5)
+        assert(sdk:flush())
+        h.requests[2].reply(503)
+        h:advance(10)
+        assert(sdk:flush())
+        h.fail_save = true
+        h.requests[3].reply(200)
+        h.fail_save = false
+        local expected = {
+            enqueued = 1, queue_depth = 1, in_flight = 0, dispatches = 3,
+            attempted_events = 3, transport_error = 1, http_success = 1,
+            http_error = 1, save_failures = 1,
+        }
+        for key, value in pairs(sdk:delivery_stats()) do
+            eq(value, expected[key])
+            expected[key] = nil
+        end
+        eq(next(expected), nil)
+        h:advance(15)
+        assert(sdk:flush())
+        assert(sdk:opt_out())
+        h.requests[4].reply(200)
+        for _, value in pairs(sdk:delivery_stats()) do eq(value, 0) end
+        assert(sdk:opt_in())
+        sdk.stats.enqueued = 65535
+        assert(sdk:capture("new"))
+        eq(sdk:delivery_stats().enqueued, 65535)
+    end },
     { "PAUSE keeps eligible events across a delayed decision", function()
         local sdk, h = client()
         local id = sdk:distinct_id()

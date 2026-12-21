@@ -55,6 +55,10 @@ function update(self)
     local _, state = self.sdk:flush()
     if state ~= "empty" then return end
     self.waiting_for_delivery = false
+    local stats = self.sdk:delivery_stats()
+    check(stats.queue_depth == 0 and stats.enqueued == 3, "queue counters")
+    check(stats.dispatches == 2 and stats.attempted_events == 6, "retry counters")
+    check(stats.http_error == 1 and stats.http_success == 1, "response counters")
     local id = self.sdk:distinct_id()
     check(posthog.new(self.config) == self.sdk, "shared save scope")
     check(self.sdk:opt_out())

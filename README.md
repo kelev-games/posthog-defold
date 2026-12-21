@@ -157,6 +157,24 @@ Keep the client paused while a decision is missing. For a denial, withdrawal,
 or change of installation, call `opt_out()` and verify deletion before reuse.
 `opt_in()` alone never lifts a pause. See the [integration guide](docs/game-integration.md).
 
+### Delivery diagnostics (unreleased)
+
+`client:delivery_stats()` returns a fresh table of local counts for event
+delivery. It includes no event data, identifiers, URLs, or response bodies.
+Nothing is logged or persisted. Flag requests are excluded.
+
+| Fields | Meaning |
+| --- | --- |
+| `queue_depth`, `in_flight` | Events currently queued (including pending acknowledgments) and events in the active batch. |
+| `enqueued` | Events saved by this client, excluding restored events. |
+| `dispatches`, `attempted_events` | Batch attempts and total events attempted, including retries. |
+| `http_success`, `http_error`, `transport_error` | Batch completions with HTTP 2xx, other positive status, or no HTTP status. Obsolete completions are ignored. |
+| `save_failures` | Failed SDK state writes, including consent changes. |
+
+Counters saturate at 65,535 and reset on client creation or at the start
+of `opt_out()`. An HTTP success can coincide with a failed local save.
+Check the destination separately to confirm ingestion.
+
 ### Flag callbacks and configuration
 
 Handle immediate refusal as well as completion when a game waits for flags:

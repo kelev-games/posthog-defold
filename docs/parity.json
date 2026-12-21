@@ -93,6 +93,12 @@
       "line": 24,
       "behavior": "Defold extension. Block new events, flags and delivery while preserving eligible FIFO data and explicit withdrawal."
     },
+    "DELIVERY-STATS": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/event-batcher.feature",
+      "line": 29,
+      "behavior": "Defold extension. Observe queue depth, attempted batches and coarse response outcomes without retaining payloads."
+    },
     "FLAGS-HTTP": {
       "reference": "SDK specs",
       "path": "acceptance/public/reload-feature-flags.feature",
@@ -456,6 +462,19 @@
       "implementation": "intentional-difference",
       "depends_on": ["PAUSE", "OPT-IN"],
       "acceptance": ["PAUSE"]
+    },
+    {
+      "id": "DELIVERY-STATS",
+      "reference": "SDK specs",
+      "path": "acceptance/private/event-batcher.feature",
+      "line": 29,
+      "symbol": "Defold delivery_stats()",
+      "behavior": "Return a snapshot of bounded local counters. Ignore obsolete callbacks and reset on withdrawal.",
+      "milestone": "unreleased",
+      "availability": "later",
+      "implementation": "intentional-difference",
+      "depends_on": ["FLUSH", "OPT-OUT"],
+      "acceptance": ["DELIVERY-STATS"]
     },
     {
       "id": "OPT-OUT",

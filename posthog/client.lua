@@ -9,6 +9,17 @@ Client.__index = Client
 local exposure_capacity = 256
 local active_clients = setmetatable({}, { __mode = "kv" })
 
+local function new_stats()
+    return {
+        enqueued = 0, dispatches = 0, attempted_events = 0,
+        http_success = 0, http_error = 0, transport_error = 0, save_failures = 0,
+    }
+end
+
+local function increment(stats, key, amount)
+    stats[key] = math.min(65535, stats[key] + (amount or 1))
+end
+
 local function number_option(config, name, default, minimum, maximum, integer)
     local value = config[name]
     if value == nil then return default end
@@ -61,6 +72,7 @@ function Client.new(config, adapters)
     assert(config.preload_flags == nil or type(config.preload_flags) == "boolean", "invalid preload_flags")
     assert(config.on_flags_loaded == nil or type(config.on_flags_loaded) == "function", "invalid on_flags_loaded")
     local self = setmetatable({
+        stats = new_stats(),
         paused = config.paused == true,
         flags = {},
         exposures = {},
@@ -111,7 +123,10 @@ end
 function Client:_save(id, opted_out, events)
     local state = { version = 1, id = id, opted_out = opted_out, events = events }
     local ok, saved = pcall(self.io.save, state)
-    if not ok or saved ~= true then return nil, "storage_save_failed" end
+    if not ok or saved ~= true then
+        increment(self.stats, "save_failures")
+        return nil, "storage_save_failed"
+    end
     self.state = state
     return true
 end
@@ -122,6 +137,15 @@ end
 
 function Client:is_opted_out()
     return self.opted_out
+end
+
+function Client:delivery_stats()
+    local snapshot = {}
+    for key, value in pairs(self.stats) do snapshot[key] = value end
+    snapshot.queue_depth = #self.state.events
+    local request = self.batch_request
+    snapshot.in_flight = request and not request.obsolete and request.count or 0
+    return snapshot
 end
 
 function Client:clear_queue()
@@ -163,6 +187,7 @@ end
 
 function Client:opt_out()
     self.opted_out = true
+    self.stats = new_stats()
     local flag_request = self.flag_request
     self.flag_request, self.flags = nil, {}
     self.exposures, self.exposure_slots, self.next_exposure_slot = {}, {}, 1
@@ -238,6 +263,7 @@ function Client:capture(event, properties, distinct_id, options)
     end
     local saved, err = self:_save(self.state.id, false, queue.append(events, encoded))
     if not saved then return nil, err end
+    increment(self.stats, "enqueued")
     self.queue_bytes = self.queue_bytes + #encoded
     if #events == 0 then self.flush_at_time = self.io.now() + self.flush_interval end
     return true
@@ -298,6 +324,13 @@ function Client:_finish_batch(request, status, headers)
     self.batch_request = nil
     if request.obsolete or self.opted_out then return end
     local now = self.io.now()
+    if status <= 0 then
+        increment(self.stats, "transport_error")
+    elseif status >= 200 and status < 300 then
+        increment(self.stats, "http_success")
+    else
+        increment(self.stats, "http_error")
+    end
     if status == 413 and request.count > 1 then
         self.retry_count = 0
         self.batch_limit = math.floor(request.count / 2)
@@ -339,6 +372,8 @@ function Client:flush()
     local request = { count = count }
     self.sequence_ended = false
     self.batch_request = request
+    increment(self.stats, "dispatches")
+    increment(self.stats, "attempted_events", count)
     self.flush_at_time = now
     post(self, "/batch/", body, function(status, _, headers) self:_finish_batch(request, status, headers) end)
     return true
