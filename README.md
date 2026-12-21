@@ -5,7 +5,7 @@ This unofficial, community-supported SDK is built by Kelev Games.
 
 ## Compatibility
 
-- **Defold** — SDK v0.4.0 supports Defold 1.13.1 and 1.14.1. [Latest stable Defold release](https://github.com/defold/defold/releases/latest)
+- **Defold** — SDK v0.5.0 supports Defold 1.13.1 and 1.14.1. [Latest stable Defold release](https://github.com/defold/defold/releases/latest)
 - **PostHog** — Works with PostHog Cloud and [self-hosted PostHog](https://github.com/PostHog/posthog-foss). Events use the legacy batch capture API (`/batch/`), and feature flags use the v4 evaluation API (`/flags/?v=4`). [PostHog capture versions](https://posthog.com/docs/libraries#sdk-versions-and-capture-v1) · [Supported features](docs/parity.md)
 
 ## Install
@@ -17,7 +17,7 @@ https://github.com/kelev-games/posthog-defold/releases/latest/download/posthog-d
 ```
 
 Select **Project → Fetch Libraries**. The `posthog` folder will appear in Assets.
-For reproducible builds, use the [v0.4.0 dependency URL](https://github.com/kelev-games/posthog-defold/releases/download/v0.4.0/posthog-defold.zip)
+For reproducible builds, use the [v0.5.0 dependency URL](https://github.com/kelev-games/posthog-defold/releases/download/v0.5.0/posthog-defold.zip)
 or choose a version from [Releases](https://github.com/kelev-games/posthog-defold/releases).
 
 ## Configure your project
@@ -105,7 +105,7 @@ the next launch.
 
 ## API
 
-This reference describes SDK v0.4.0 plus the unreleased extensions below.
+This reference describes SDK v0.5.0.
 
 | Method | Behavior |
 | --- | --- |
@@ -130,7 +130,7 @@ This reference describes SDK v0.4.0 plus the unreleased extensions below.
 opt-out fails, the client still stops sending for the rest of that instance.
 Observe return values for any operation the game needs to guarantee.
 
-### Temporary eligibility checks (unreleased)
+### Temporary eligibility checks
 
 If a game must recheck eligibility at launch, pass `paused = true` to
 `posthog.new` on **each launch**. This blocks automatic flag preload even
@@ -157,7 +157,7 @@ Keep the client paused while a decision is missing. For a denial, withdrawal,
 or change of installation, call `opt_out()` and verify deletion before reuse.
 `opt_in()` alone never lifts a pause. See the [integration guide](docs/game-integration.md).
 
-### Delivery diagnostics (unreleased)
+### Delivery diagnostics
 
 `client:delivery_stats()` returns a fresh table of local counts for event
 delivery. It includes no event data, identifiers, URLs, or response bodies.
@@ -232,7 +232,7 @@ analytics:capture("race_finished", { place = 2 }, nil, {
 })
 ```
 
-SDK v0.4.0 gzips capture batches by default. Set
+SDK v0.5.0 gzips capture batches by default. Set
 `enable_compression = false` for a receiver that requires plain JSON.
 v0.3.0 defaults to uncompressed batches. Flags use ordinary JSON. Queue and batch limits
 apply to the uncompressed data. A reverse proxy must accept gzip request
@@ -299,7 +299,7 @@ installs a temporary sample package and removes it when the test ends.
 Use `--defold-version 1.13.1` with the matching Bob JAR to check that engine release.
 
 Build a release asset from the release tag with
-`TZ=UTC uv run --no-project tools/library_zip.py v0.4.0 dist/posthog-defold.zip`.
-The release ZIP has SHA-256 `9c4ae528c346f57d211f4217b9a36fd67d25ab95f478b0d09b5a9ea9d47b143f`.
+`TZ=UTC uv run --no-project tools/library_zip.py v0.5.0 dist/posthog-defold.zip`.
+The release ZIP has SHA-256 `1a4dcabf91c06240164a0426551aa659ec16055d3692ffca4901871e3851e74d`.
 Use the same ZIP for consuming projects and the sample.
 See [maintaining parity](docs/maintaining-parity.md) for reference updates.

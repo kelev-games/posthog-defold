@@ -53,7 +53,7 @@ function on_message(self, message_id, message, sender)
 end
 ```
 
-### Refreshing an existing decision (unreleased)
+### Refreshing an existing decision
 
 When eligibility expires, pause before the next update or event. At cold
 launch, use `paused = true` in the initial configuration. The game must

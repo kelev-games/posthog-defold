@@ -4672,6 +4672,103 @@
   "verification": [
     {
       "platform": "Lua 5.1",
+      "sdk_commit": "793ab19beddc8be9a7e620c51c3643a308267a02",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "SETUP",
+        "INSTALL",
+        "CAPTURE",
+        "NULLS",
+        "BATCH",
+        "RETRY",
+        "CAPACITY",
+        "CONSENT",
+        "PAUSE",
+        "DELIVERY-STATS",
+        "FLAGS-HTTP",
+        "FLAGS-CACHE",
+        "FLAGS-VALUE",
+        "FLAGS-PAYLOAD",
+        "EXPOSURE",
+        "EXPOSURE-FALSE",
+        "EXPOSURE-DEDUPE",
+        "EXPOSURE-GUARDS"
+      ],
+      "note": "Lua 5.1.5 deterministic suites and public API snapshot for v0.5.0."
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "793ab19beddc8be9a7e620c51c3643a308267a02",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "DEFOLD-WIRE",
+        "PAUSE",
+        "DELIVERY-STATS"
+      ],
+      "note": "Apple Silicon. Defold 1.13.1 and 1.14.1 release samples verified default gzip, retries, pause and resume, delivery counts, flags, exposure and opt-out against a local HTTP receiver."
+    },
+    {
+      "platform": "HTML5",
+      "sdk_commit": "793ab19beddc8be9a7e620c51c3643a308267a02",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "DEFOLD-WIRE",
+        "PAUSE",
+        "DELIVERY-STATS"
+      ],
+      "note": "Headless Chrome. Defold 1.13.1 and 1.14.1 release samples verified default gzip, retries, pause and resume, delivery counts, flags, exposure and opt-out against a local HTTP receiver."
+    },
+    {
+      "platform": "Android",
+      "sdk_commit": "793ab19beddc8be9a7e620c51c3643a308267a02",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "DEFOLD-WIRE",
+        "PAUSE",
+        "DELIVERY-STATS"
+      ],
+      "note": "ARM64 API 36 emulator. Defold 1.13.1 and 1.14.1 release samples verified default gzip, retries, pause and resume, delivery counts, flags, exposure and opt-out against a local HTTP receiver."
+    },
+    {
+      "platform": "iOS",
+      "sdk_commit": "793ab19beddc8be9a7e620c51c3643a308267a02",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "DEFOLD-WIRE",
+        "PAUSE",
+        "DELIVERY-STATS"
+      ],
+      "note": "iOS 27.2 ARM64 simulator. Defold 1.14.1 release samples verified default gzip, retries, pause and resume, delivery counts, flags, exposure and opt-out against a local HTTP receiver. Defold 1.13.1 lacks this simulator target."
+    },
+    {
+      "platform": "Desktop Windows",
+      "sdk_commit": "793ab19beddc8be9a7e620c51c3643a308267a02",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "DEFOLD-WIRE",
+        "PAUSE",
+        "DELIVERY-STATS"
+      ],
+      "note": "GitHub-hosted Windows Server 2025 with Mesa software OpenGL. Defold 1.13.1 and 1.14.1 release samples verified default gzip, retries, pause and resume, delivery counts, flags, exposure and opt-out against a local HTTP receiver."
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "793ab19beddc8be9a7e620c51c3643a308267a02",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "UPSTREAM-CAPTURE-V0"
+      ],
+      "note": "Defold 1.14.1 on Apple Silicon. The v0.5.0 package passed all 26 applicable client capture scenarios on the pinned 0.9.0 harness."
+    },
+    {
+      "platform": "Lua 5.1",
       "sdk_commit": "db70c150fd0918648e9a3a93e9b11922768572cc",
       "kind": "automated",
       "result": "passed",
@@ -5298,9 +5395,9 @@
     }
   ],
   "release_artifact": {
-    "tag": "v0.4.0",
+    "tag": "v0.5.0",
     "file": "posthog-defold.zip",
-    "sha256": "9c4ae528c346f57d211f4217b9a36fd67d25ab95f478b0d09b5a9ea9d47b143f"
+    "sha256": "1a4dcabf91c06240164a0426551aa659ec16055d3692ffca4901871e3851e74d"
   },
   "verification_pending": [
     {
