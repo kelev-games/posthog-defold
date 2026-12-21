@@ -9,6 +9,17 @@ Client.__index = Client
 local exposure_capacity = 256
 local active_clients = setmetatable({}, { __mode = "kv" })
 
+local function new_stats()
+    return {
+        enqueued = 0, dispatches = 0, attempted_events = 0,
+        http_success = 0, http_error = 0, transport_error = 0, save_failures = 0,
+    }
+end
+
+local function increment(stats, key, amount)
+    stats[key] = math.min(65535, stats[key] + (amount or 1))
+end
+
 local function number_option(config, name, default, minimum, maximum, integer)
     local value = config[name]
     if value == nil then return default end
@@ -57,9 +68,12 @@ function Client.new(config, adapters)
     assert(config.enable_compression == nil or type(config.enable_compression) == "boolean", "invalid enable_compression")
     assert(config.storage_id == nil or type(config.storage_id) == "string", "invalid storage_id")
     assert(config.opted_out == nil or type(config.opted_out) == "boolean", "invalid opted_out")
+    assert(config.paused == nil or type(config.paused) == "boolean", "invalid paused")
     assert(config.preload_flags == nil or type(config.preload_flags) == "boolean", "invalid preload_flags")
     assert(config.on_flags_loaded == nil or type(config.on_flags_loaded) == "function", "invalid on_flags_loaded")
     local self = setmetatable({
+        stats = new_stats(),
+        paused = config.paused == true,
         flags = {},
         exposures = {},
         exposure_slots = {},
@@ -102,14 +116,17 @@ function Client.new(config, adapters)
     self.queue_bytes = self.queue_bytes or 0
     self.flush_at_time = self.io.now() + self.flush_interval
     active_clients[scope] = self
-    if not self.opted_out and config.preload_flags ~= false then self:reload_flags() end
+    if not self.opted_out and not self.paused and config.preload_flags ~= false then self:reload_flags() end
     return self
 end
 
 function Client:_save(id, opted_out, events)
     local state = { version = 1, id = id, opted_out = opted_out, events = events }
     local ok, saved = pcall(self.io.save, state)
-    if not ok or saved ~= true then return nil, "storage_save_failed" end
+    if not ok or saved ~= true then
+        increment(self.stats, "save_failures")
+        return nil, "storage_save_failed"
+    end
     self.state = state
     return true
 end
@@ -120,6 +137,15 @@ end
 
 function Client:is_opted_out()
     return self.opted_out
+end
+
+function Client:delivery_stats()
+    local snapshot = {}
+    for key, value in pairs(self.stats) do snapshot[key] = value end
+    snapshot.queue_depth = #self.state.events
+    local request = self.batch_request
+    snapshot.in_flight = request and not request.obsolete and request.count or 0
+    return snapshot
 end
 
 function Client:clear_queue()
@@ -140,8 +166,28 @@ local function notify(callback, success, err)
     end
 end
 
+-- A temporary eligibility check is independent of durable consent. A batch
+-- already sent may still acknowledge its prefix, but cannot start another.
+function Client:pause()
+    self.paused = true
+    local request = self.flag_request
+    self.flag_request = nil
+    if request then
+        for _, callback in ipairs(request.callbacks) do notify(callback, false, "paused") end
+    end
+    return true
+end
+
+function Client:resume(expected_distinct_id)
+    if self.opted_out then return nil, "opted_out" end
+    if self.state.id ~= expected_distinct_id then return nil, "installation_mismatch" end
+    self.paused = false
+    return true
+end
+
 function Client:opt_out()
     self.opted_out = true
+    self.stats = new_stats()
     local flag_request = self.flag_request
     self.flag_request, self.flags = nil, {}
     self.exposures, self.exposure_slots, self.next_exposure_slot = {}, {}, 1
@@ -172,6 +218,7 @@ end
 
 function Client:capture(event, properties, distinct_id, options)
     if self.opted_out then return nil, "opted_out" end
+    if self.paused then return nil, "paused" end
     if type(event) ~= "string" or not event:find("%S")
         or (properties ~= nil and type(properties) ~= "table") then
         return nil, "invalid_event"
@@ -192,7 +239,7 @@ function Client:capture(event, properties, distinct_id, options)
     end
     props.distinct_id = distinct_id
     props["$lib"] = "posthog-defold"
-    props["$lib_version"] = "0.4.0"
+    props["$lib_version"] = "0.5.0"
     props["$process_person_profile"] = false
     if distinct_id == self.state.id then
         for key, variant in pairs(self.applied_variants) do
@@ -216,6 +263,7 @@ function Client:capture(event, properties, distinct_id, options)
     end
     local saved, err = self:_save(self.state.id, false, queue.append(events, encoded))
     if not saved then return nil, err end
+    increment(self.stats, "enqueued")
     self.queue_bytes = self.queue_bytes + #encoded
     if #events == 0 then self.flush_at_time = self.io.now() + self.flush_interval end
     return true
@@ -276,6 +324,13 @@ function Client:_finish_batch(request, status, headers)
     self.batch_request = nil
     if request.obsolete or self.opted_out then return end
     local now = self.io.now()
+    if status <= 0 then
+        increment(self.stats, "transport_error")
+    elseif status >= 200 and status < 300 then
+        increment(self.stats, "http_success")
+    else
+        increment(self.stats, "http_error")
+    end
     if status == 413 and request.count > 1 then
         self.retry_count = 0
         self.batch_limit = math.floor(request.count / 2)
@@ -307,6 +362,7 @@ end
 
 function Client:flush()
     if self.opted_out then return nil, "opted_out" end
+    if self.paused then return nil, "paused" end
     if self.batch_request then return false, "in_flight" end
     if #self.state.events == 0 then return false, "empty" end
     local now = self.io.now()
@@ -316,6 +372,8 @@ function Client:flush()
     local request = { count = count }
     self.sequence_ended = false
     self.batch_request = request
+    increment(self.stats, "dispatches")
+    increment(self.stats, "attempted_events", count)
     self.flush_at_time = now
     post(self, "/batch/", body, function(status, _, headers) self:_finish_batch(request, status, headers) end)
     return true
@@ -361,6 +419,7 @@ end
 function Client:reload_flags(callback)
     assert(callback == nil or type(callback) == "function", "invalid flags callback")
     if self.opted_out then return nil, "opted_out" end
+    if self.paused then return nil, "paused" end
     if self.flag_request then
         local callbacks = self.flag_request.callbacks
         if callback then callbacks[#callbacks + 1] = callback end
@@ -411,6 +470,7 @@ end
 -- Games call this only after applying the assigned variant. Reads stay silent.
 function Client:expose(key, applied_variant)
     if self.opted_out then return nil, "opted_out" end
+    if self.paused then return nil, "paused" end
     local entry = self.flags[key]
     if not entry or not entry.variant or entry.variant ~= applied_variant then
         return nil, "no_assignment"
@@ -464,6 +524,7 @@ function Client:expose(key, applied_variant)
 end
 
 function Client:update()
+    if self.paused or self.opted_out then return end
     local request = self.flag_request
     if request and request.retry_at and self.io.now() >= request.retry_at then
         self:_fetch_flags(request)

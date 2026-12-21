@@ -26,6 +26,7 @@
     "v0.2",
     "v0.3",
     "v0.4",
+    "v0.5",
     "out-of-scope"
   ],
   "platforms": [
@@ -85,6 +86,18 @@
       "path": "acceptance/private/consent-gating.feature",
       "line": 24,
       "behavior": "Persist opt-out, clear capture, and ignore obsolete completions."
+    },
+    "PAUSE": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/consent-gating.feature",
+      "line": 24,
+      "behavior": "Defold extension. Block new events, flags and delivery while preserving eligible FIFO data and explicit withdrawal."
+    },
+    "DELIVERY-STATS": {
+      "reference": "SDK specs",
+      "path": "acceptance/private/event-batcher.feature",
+      "line": 29,
+      "behavior": "Defold extension. Observe queue depth, attempted batches and coarse response outcomes without retaining payloads."
     },
     "FLAGS-HTTP": {
       "reference": "SDK specs",
@@ -423,6 +436,45 @@
         "BATCH",
         "RETRY"
       ]
+    },
+    {
+      "id": "PAUSE",
+      "reference": "SDK specs",
+      "path": "acceptance/private/consent-gating.feature",
+      "line": 24,
+      "symbol": "Defold paused option and pause()",
+      "behavior": "Start or enter a temporary pause without changing saved consent. Suppress preloads, retries, capture and exposure.",
+      "milestone": "v0.5",
+      "availability": "later",
+      "implementation": "intentional-difference",
+      "depends_on": ["OPT-OUT", "FLUSH"],
+      "acceptance": ["PAUSE"]
+    },
+    {
+      "id": "RESUME",
+      "reference": "SDK specs",
+      "path": "acceptance/private/consent-gating.feature",
+      "line": 24,
+      "symbol": "Defold resume(expected_distinct_id)",
+      "behavior": "Lift the pause for a matching SDK installation with consent. Leave deadlines and queue order intact.",
+      "milestone": "v0.5",
+      "availability": "later",
+      "implementation": "intentional-difference",
+      "depends_on": ["PAUSE", "OPT-IN"],
+      "acceptance": ["PAUSE"]
+    },
+    {
+      "id": "DELIVERY-STATS",
+      "reference": "SDK specs",
+      "path": "acceptance/private/event-batcher.feature",
+      "line": 29,
+      "symbol": "Defold delivery_stats()",
+      "behavior": "Return a snapshot of bounded local counters. Ignore obsolete callbacks and reset on withdrawal.",
+      "milestone": "v0.5",
+      "availability": "later",
+      "implementation": "intentional-difference",
+      "depends_on": ["FLUSH", "OPT-OUT"],
+      "acceptance": ["DELIVERY-STATS"]
     },
     {
       "id": "OPT-OUT",
@@ -4618,6 +4670,61 @@
     }
   ],
   "verification": [
+    {
+      "platform": "Lua 5.1",
+      "sdk_commit": "db70c150fd0918648e9a3a93e9b11922768572cc",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "PAUSE",
+        "DELIVERY-STATS"
+      ],
+      "note": "Lua 5.1.5. Simulated a 61-second delay, cold restore, mismatched installation, failed withdrawal write, obsolete flag responses, retry deadlines and counter saturation."
+    },
+    {
+      "platform": "Desktop macOS",
+      "sdk_commit": "db70c150fd0918648e9a3a93e9b11922768572cc",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "PAUSE",
+        "DELIVERY-STATS"
+      ],
+      "note": "Apple Silicon. Defold 1.14.1 release sample with default gzip and a loopback receiver. Verified paused startup and flush, resume, three events retried after an eight-second Retry-After, queue depth and response counts."
+    },
+    {
+      "platform": "iOS",
+      "sdk_commit": "db70c150fd0918648e9a3a93e9b11922768572cc",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "PAUSE",
+        "DELIVERY-STATS"
+      ],
+      "note": "iOS 27.2 simulator. Defold 1.14.1 release sample with default gzip and a loopback receiver. Verified paused startup and flush, resume, three events retried after an eight-second Retry-After, queue depth and response counts."
+    },
+    {
+      "platform": "Android",
+      "sdk_commit": "db70c150fd0918648e9a3a93e9b11922768572cc",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "PAUSE",
+        "DELIVERY-STATS"
+      ],
+      "note": "Android API 36 ARM64 emulator. Defold 1.14.1 release sample with default gzip and a loopback receiver. Verified paused startup and flush, resume, three events retried after an eight-second Retry-After, queue depth and response counts."
+    },
+    {
+      "platform": "HTML5",
+      "sdk_commit": "db70c150fd0918648e9a3a93e9b11922768572cc",
+      "kind": "automated",
+      "result": "passed",
+      "cases": [
+        "PAUSE",
+        "DELIVERY-STATS"
+      ],
+      "note": "Headless Chrome. Defold 1.14.1 release sample with default gzip and a loopback receiver. Verified paused startup and flush, resume, three events retried after an eight-second Retry-After, queue depth and response counts."
+    },
     {
       "platform": "Desktop Windows",
       "sdk_commit": "d890c7a3fc41a8b26ca84f8f2ff41f3801c57e7c",

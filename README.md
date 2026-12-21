@@ -105,7 +105,7 @@ the next launch.
 
 ## API
 
-This reference describes SDK v0.4.0.
+This reference describes SDK v0.4.0 plus the unreleased extensions below.
 
 | Method | Behavior |
 | --- | --- |
@@ -129,6 +129,53 @@ This reference describes SDK v0.4.0.
 `nil, "storage_save_failed"` when they cannot persist a change. If saving
 opt-out fails, the client still stops sending for the rest of that instance.
 Observe return values for any operation the game needs to guarantee.
+
+### Temporary eligibility checks (unreleased)
+
+If a game must recheck eligibility at launch, pass `paused = true` to
+`posthog.new` on **each launch**. This blocks automatic flag preload even
+when saved consent allows collection. The default is false. A second call
+for a live save scope returns the existing client with its original options.
+Use `client:pause()` before starting a refresh on a live client.
+
+| Method | Behavior |
+| --- | --- |
+| `client:pause()` | Returns `true`. Stops new capture and requests without writing consent or erasing the queue. |
+| `client:resume(expected_distinct_id)` | Returns `true` for the same SDK installation with consent. Returns `nil, "opted_out"` or `nil, "installation_mismatch"` on refusal. |
+
+While paused, `capture`, `expose`, `flush` and `reload_flags` return
+`nil, "paused"`. Opt-out takes precedence. Cached flag reads remain local.
+Pending flag callbacks receive `false, "paused"` and later responses are
+ignored. An already dispatched batch can still complete and update the queue.
+Resuming leaves retry deadlines intact. Call `update()` or `flush()` to
+deliver and `reload_flags()` for a fresh evaluation.
+
+The game must check that the decision is current and that its own installation
+still owns the queue. Pass the SDK UUID saved before the check to `resume`.
+A game installation ID stored in event properties is outside the SDK’s control.
+Keep the client paused while a decision is missing. For a denial, withdrawal,
+or change of installation, call `opt_out()` and verify deletion before reuse.
+`opt_in()` alone never lifts a pause. See the [integration guide](docs/game-integration.md).
+
+### Delivery diagnostics (unreleased)
+
+`client:delivery_stats()` returns a fresh table of local counts for event
+delivery. It includes no event data, identifiers, URLs, or response bodies.
+Nothing is logged or persisted. Flag requests are excluded.
+
+| Fields | Meaning |
+| --- | --- |
+| `queue_depth`, `in_flight` | Events currently queued (including pending acknowledgments) and events in the active batch. |
+| `enqueued` | Events saved by this client, excluding restored events. |
+| `dispatches`, `attempted_events` | Batch attempts and total events attempted, including retries. |
+| `http_success`, `http_error`, `transport_error` | Batch completions with HTTP 2xx, other positive status, or no HTTP status. Obsolete completions are ignored. |
+| `save_failures` | Failed SDK state writes, including consent changes. |
+
+Counters saturate at 65,535 and reset on client creation or at the start
+of `opt_out()`. An HTTP success can coincide with a failed local save.
+Check the destination separately to confirm ingestion.
+
+### Flag callbacks and configuration
 
 Handle immediate refusal as well as completion when a game waits for flags:
 
